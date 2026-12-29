@@ -1,0 +1,46 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "symbol": "CL=F",
+     "currency": "USD",
+     "dataGranularity": "1d",
+     "exchangeTimezoneName": "America/New_York",
+     "shortName": "Crude Oil Feb 27"
+    },
+    "timestamp": [
+     1586750400,
+     1586836800,
+     1586923200,
+     1587009600,
+     1587096000,
+     1587355200,
+     1587441600,
+     1587528000,
+     1587614400,
+     1587700800
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "close": [
+        21.0,
+        20.5,
+        20.0,
+        19.5,
+        18.0,
+        -12.5,
+        9.0,
+        13.0,
+        15.0,
+        16.0
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

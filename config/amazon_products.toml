@@ -1,0 +1,11 @@
+# Amazon products whose sales rank the Keepa connector follows. Used only when KEEPA_API_KEY
+# is set. Empty on purpose: add products you have checked yourself, one block each.
+#   asin    Amazon's product number, in the product page's address after /dp/
+#   ticker  the company in tickers.toml that sells it
+#   name    for people reading this file
+#
+# Example, not a real product:
+# [[product]]
+# asin = "B000000000"
+# ticker = "CROX"
+# name = "Classic clog"

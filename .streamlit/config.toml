@@ -1,0 +1,19 @@
+[server]
+address = "localhost"  # there is no login, so only this computer may connect
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"  # hides developer options, keeps the light and dark switch
+
+# Chart colours are checked to stay apart for colour-blind readers on these backgrounds.
+[theme.light]
+backgroundColor = "#ffffff"
+primaryColor = "#1b64be"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894"]
+
+[theme.dark]
+backgroundColor = "#191919"
+primaryColor = "#338ced"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888"]

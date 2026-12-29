@@ -1,0 +1,111 @@
+# Companies the pipeline follows. Add a [[company]] block to track another one.
+#   ticker              US exchange symbol, also the `entity` of company observations
+#   cik                 SEC company number, ten digits with leading zeros
+#   industry            the equal-weight basket it is part of in the price matrix; without one it is in no basket
+#   exposure            "shipping", "consumer", or both
+#   wikipedia_articles  exact English Wikipedia titles whose page views stand in for brand interest
+#   reason              why shipping or consumer demand data could plausibly lead this stock
+
+[[company]]
+ticker = "AMZN"
+cik = "0001018724"
+industry = "Retail"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Amazon (company)", "Amazon Prime"]
+reason = "Largest US online retailer; sales follow consumer demand and many goods arrive by sea."
+
+[[company]]
+ticker = "WMT"
+cik = "0000104169"
+industry = "Retail"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Walmart", "Sam's Club"]
+reason = "Largest US retailer and a very large container importer."
+
+[[company]]
+ticker = "TGT"
+cik = "0000027419"
+industry = "Retail"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Target Corporation"]
+reason = "Discretionary-heavy retailer that imports much of its home and apparel range."
+
+[[company]]
+ticker = "COST"
+cik = "0000909832"
+industry = "Retail"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Costco"]
+reason = "High-volume warehouse retailer with imported general merchandise."
+
+[[company]]
+ticker = "NKE"
+cik = "0000320187"
+industry = "Consumer brands"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Nike, Inc.", "Air Jordan"]
+reason = "Shoes and clothing made mostly in Asia, sold on brand interest."
+
+[[company]]
+ticker = "CROX"
+cik = "0001334036"
+industry = "Consumer brands"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Crocs"]
+reason = "Brand-driven footwear made mostly in Asia, so both brand interest and transit delays matter."
+
+[[company]]
+ticker = "MAT"
+cik = "0000063276"
+industry = "Consumer brands"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Mattel", "Barbie", "Hot Wheels"]
+reason = "Toys made largely in Asia and shipped ahead of the holiday season."
+
+[[company]]
+ticker = "WHR"
+cik = "0000106640"
+industry = "Consumer brands"
+exposure = ["consumer", "shipping"]
+wikipedia_articles = ["Whirlpool Corporation", "KitchenAid"]
+reason = "Appliances: a large discretionary purchase with global parts and freight costs."
+
+[[company]]
+ticker = "MATX"
+cik = "0000003453"
+industry = "Ocean shipping"
+exposure = ["shipping"]
+wikipedia_articles = ["Matson, Inc."]
+reason = "Pacific container carrier; revenue follows China-US volumes and freight rates."
+
+[[company]]
+ticker = "ZIM"
+cik = "0001654126"
+industry = "Ocean shipping"
+exposure = ["shipping"]
+wikipedia_articles = ["ZIM (shipping company)"]
+reason = "Container line whose freight rates react to chokepoint disruption. Foreign issuer: files 20-F and 6-K, not 10-K and 10-Q."
+
+[[company]]
+ticker = "FDX"
+cik = "0001048911"
+industry = "Parcel and freight"
+exposure = ["shipping", "consumer"]
+wikipedia_articles = ["FedEx"]
+reason = "Parcel and air freight volumes follow trade and online shopping."
+
+[[company]]
+ticker = "UPS"
+cik = "0001090727"
+industry = "Parcel and freight"
+exposure = ["shipping", "consumer"]
+wikipedia_articles = ["United Parcel Service"]
+reason = "Parcel volumes follow online shopping; also forwards ocean and air freight."
+
+[[company]]
+ticker = "EXPD"
+cik = "0000746515"
+industry = "Parcel and freight"
+exposure = ["shipping"]
+wikipedia_articles = ["Expeditors International"]
+reason = "Freight forwarder whose margins move with ocean and air freight rates."

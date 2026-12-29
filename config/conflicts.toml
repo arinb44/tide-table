@@ -1,0 +1,67 @@
+# Named conflicts near the followed places, written by hand from the sources listed with each.
+# Checked on 29 December 2026: the summaries know everything up to that day, also when the
+# dashboard shows an earlier one. Not a complete list of the world's wars.
+#   start, end   leave `end` out while no source says it is over
+#   places       followed ports and chokepoints in or beside the area, chosen by us
+#   countries    where there were attacks (ISO3), not everyone who took part
+#   summary      only what the sources say; claims are marked as claims
+#   sources      https links
+
+[[conflict]]
+name = "Iran war"
+start = 2026-02-28
+places = ["Strait of Hormuz", "port435"]
+countries = ["IRN", "ISR", "IRQ", "KWT", "BHR", "QAT", "ARE", "SAU", "OMN", "JOR"]
+summary = "The United States and Israel attacked Iran on 28 February 2026, and Iran struck back at Israel and at US bases in the Gulf. A ceasefire began on 8 April and collapsed in July after attacks on ships. Fighting resumed in September and was going on in late December 2026, with no agreed talks."
+sources = [
+    "https://en.wikipedia.org/wiki/2026_Iran_war",
+]
+
+[[conflict]]
+name = "Strait of Hormuz crisis"
+start = 2026-02-28
+places = ["Strait of Hormuz"]
+countries = ["IRN", "OMN", "ARE"]
+summary = "Ship traffic fell to almost nothing after the Iran war began, and the United States later blockaded Iran's ports. In the week to 16 December 2026 the UK's maritime office UKMTO verified 174 passages, about 80% below the level before the war. Counts differ: the US speaks of 209. Security firms reported at least eight tankers hit within 24 hours on 16 and 17 December; Iran says they struck mines, which is not confirmed."
+sources = [
+    "https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis",
+    "https://www.aljazeera.com/news/2026/12/19/iran-targets-ship-to-ship-transfers-can-it-drive-down-hormuz-shipping",
+]
+
+[[conflict]]
+# No end: the strike was over in one night, but on the day after nobody called the conflict over.
+name = "US strikes on Cuba"
+start = 2026-12-28
+places = ["port86", "Yucatan Channel", "Windward Passage"]
+countries = ["CUB"]
+summary = "US jets struck warehouses at a naval shipyard in the port of Havana in the night of 28 December 2026. The US says they held drones that threatened it; Cuba denies this and calls the attack illegal. Cuba's president reported one person injured. US officials told CBS that no further strikes were planned, but President Trump threatened a harder one if Cuba responds. Cuba broke off diplomatic relations. The sources report no closed port or sea route."
+sources = [
+    "https://www.aljazeera.com/news/2026/12/28/trump-says-us-launched-strike-against-cuba",
+    "https://www.cbsnews.com/news/cuba-us-military-strikes/",
+    "https://en.wikipedia.org/wiki/2026_United_States_strikes_on_Cuba",
+]
+
+[[conflict]]
+name = "Red Sea attacks"
+start = 2023-10-19
+places = ["Bab el-Mandeb Strait", "Suez Canal"]
+countries = ["YEM", "SAU", "ISR"]
+summary = "Yemen's Houthis have attacked ships and Israel since October 2023, with pauses, the last from October 2025. They attacked Israel again from March 2026 and Saudi Arabia from July, and declared a blockade of Saudi shipping. On 11 August 2026 six people died in an attack on a cargo ship in the Bab el-Mandeb Strait, according to Yemen's government."
+sources = [
+    "https://en.wikipedia.org/wiki/Red_Sea_crisis",
+    "https://www.thedailystar.net/business/news/red-sea-shipping-slows-after-houthi-attack-saudi-arabia-data-shows-4233836",
+    "https://www.aljazeera.com/news/2026/8/12/six-killed-in-houthi-attack-on-bab-al-mandeb-ship-yemens-government-says",
+]
+
+[[conflict]]
+name = "Black Sea war"
+start = 2022-02-24
+places = ["Kerch Strait", "Bosporus Strait"]
+countries = ["UKR", "RUS", "ROU", "BGR"]
+summary = "Russia invaded Ukraine on 24 February 2022, and both sides attack ports and ships. In October and November 2026 more than a dozen merchant ships were hit off Romania and Bulgaria, and three more off Romania on 18 December. Romania's president blames Russia, which denies targeting merchant ships in Ukraine's grain corridor. Three truces of 48 hours between 24 December and 8 January were to include the Black Sea if Ukraine did not strike there; whether they hold is not confirmed."
+sources = [
+    "https://en.wikipedia.org/wiki/Russo-Ukrainian_war_(2022%E2%80%93present)",
+    "https://www.freightwaves.com/news/wave-of-russian-attacks-on-black-sea-cargo-ships-escalate-trade-crisis",
+    "https://www.aljazeera.com/news/2026/12/18/drones-hit-three-ships-off-romania-leaving-one-captain-missing",
+    "https://www.bairdmaritime.com/security/incidents/acts-of-war/russia-says-black-sea-included-in-holiday-truces-with-ukraine-warns-of-response-if-violated",
+]

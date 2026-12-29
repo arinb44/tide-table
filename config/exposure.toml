@@ -1,0 +1,362 @@
+# Which ports, chokepoints and countries each company depends on, and how we know.
+# Nothing here is a measured share of trade: a link says "this place matters", not how much.
+#
+# [[link]]: one document, and the places it supports for one company.
+#   ticker       from tickers.toml
+#   evidence     "named":    the document names the port, canal or strait itself
+#                "inferred": it names a country, city or sea, and the place is its main gateway
+#   ports        ids from ports.toml
+#   chokepoints  names from connectors/portwatch.py
+#   countries    where the goods come from or go to, spelled as in ports.toml
+#   document, date, url   where to check it. A web page without a date has the day it was read,
+#                and the note says so.
+#   note         what it says, in our own words
+#
+# The same gateways are used for every inferred link: China: Shanghai with Yangshan. Vietnam:
+# Cat Lai and Cai Mep. Indonesia: Tanjung Priok. Malaysia: Port Klang. Thailand: Laem Chabang.
+# India: Nhava Sheva. Netherlands: Rotterdam. Brazil: Santos. Mexico, Canada and Cambodia stay
+# without a port: most goods from Mexico and Canada reach the US by land, and Cambodia has no
+# port in ports.toml.
+
+# Amazon
+
+[[link]]
+ticker = "AMZN"
+evidence = "named"
+ports = ["port481"]
+document = "CNBC: How Amazon beats supply chain chaos with ships and long-haul planes"
+date = 2021-12-04
+url = "https://www.cnbc.com/2021/12/04/how-amazon-beats-supply-chain-chaos-with-ships-and-long-haul-planes.html"
+note = "A ship carrying Amazon's own containers unloaded in Houston in October 2021, to avoid the crowded California ports. From the 2021 port crisis, so it may not be a regular route."
+
+[[link]]
+ticker = "AMZN"
+evidence = "inferred"
+ports = ["port1188", "port2027"]
+countries = ["China"]
+document = "Amazon Supply Chain: Ocean freight service page"
+date = 2026-12-27
+url = "https://supplychain.amazon.com/ocean-freight"
+note = "Undated page, read on this day. Amazon sells sea and air freight from China straight into its US warehouses. No port is named."
+
+# Walmart
+
+[[link]]
+ticker = "WMT"
+evidence = "named"
+ports = ["port231"]
+document = "Logistics Management: Walmart opens up its new SC-based import distribution center"
+date = 2022-04-27
+url = "https://www.logisticsmgmt.com/article/walmart_opens_up_its_new_sc_based_import_distribution_center"
+note = "The Ridgeville centre sorts imports that arrive through Charleston for about 850 stores and clubs."
+
+[[link]]
+ticker = "WMT"
+evidence = "named"
+ports = ["port754"]
+document = "Made in Alabama: Walmart import distribution center in Mobile County"
+date = 2017-03-29
+url = "https://www.madeinalabama.com/2017/03/alabama-import-distribution-center/"
+note = "State announcement of a centre for about 800 stores, supplied mainly through Mobile's container terminal, some 50,000 containers (TEU) a year."
+
+[[link]]
+ticker = "WMT"
+evidence = "inferred"
+ports = ["port1188", "port2027", "port2085", "port903", "port776"]
+countries = ["China", "Mexico", "Vietnam", "India", "Canada"]
+document = "Walmart 2026 Annual Report (Form 10-K), page 35 of the PDF"
+date = 2026-03-13
+url = "https://stock.walmart.com/sec-filings/all-sec-filings/content/0000104169-26-000091/0000104169-26-000091.pdf"
+note = "Less than a third of what Walmart sells in the US is imported, mostly from these five countries."
+
+# Target
+
+[[link]]
+ticker = "TGT"
+evidence = "named"
+ports = ["port1170", "port664", "port2066"]
+document = "CNBC, on NBC Los Angeles: Target's recent trade imports data tells the real story"
+date = 2024-11-21
+url = "https://www.nbclosangeles.com/news/business/money-report/targets-recent-trade-imports-data-tells-the-real-story-behind-massive-earnings-miss/3565914/?amp=1"
+note = "Customs data for 2024 show Savannah, Long Beach and the Port of Virginia as Target's three main ports."
+
+[[link]]
+ticker = "TGT"
+evidence = "inferred"
+ports = ["port1188", "port2027"]
+countries = ["China"]
+document = "Target 2025 Annual Report (Form 10-K), Item 1"
+date = 2026-01-31
+url = "https://corporate.target.com/investors/annual/2025-annual-report/10-k-report/10-k-part-i/item-1-business"
+note = "About half of the goods come from outside the US, and China is the largest source. Dated by the end of the fiscal year."
+
+# Costco
+
+[[link]]
+ticker = "COST"
+evidence = "inferred"
+ports = ["port1188", "port2027"]
+countries = ["China"]
+document = "Digital Commerce 360: Costco Q3 fiscal 2025 results"
+date = 2025-05-30
+url = "https://www.digitalcommerce360.com/2025/05/30/costco-ecommerce-sales-q3-fy25/"
+note = "Management said about a third of US sales are imported goods, and goods from China are about 8% of US sales."
+
+# Nike
+
+[[link]]
+ticker = "NKE"
+evidence = "inferred"
+ports = ["port2085", "port903", "port514", "port1188", "port2027"]
+countries = ["Vietnam", "Indonesia", "China", "Cambodia"]
+document = "Nike fiscal 2026 Form 10-K, page 6 of the PDF"
+date = 2026-07-15
+url = "https://s1.q4cdn.com/806093406/files/doc_financials/2026/ar/Nike-Inc-2026-10K.pdf"
+note = "Factories in Vietnam made about 52% of Nike shoes, Indonesia 27% and China 16%. For clothing: Vietnam 34%, Cambodia 15%, China 12%."
+
+# Crocs
+
+[[link]]
+ticker = "CROX"
+evidence = "inferred"
+ports = ["port2085", "port903", "port514", "port1188", "port2027", "port776"]
+countries = ["Vietnam", "Indonesia", "China", "India", "Mexico", "Cambodia"]
+document = "Crocs Q1 2025 earnings call, transcript on Investing.com"
+date = 2025-05-08
+url = "https://ng.investing.com/news/transcripts/earnings-call-transcript-crocs-q1-2025-beats-forecasts-as-shares-rise-93CH-1909238"
+note = "Expected sources of 2025 US imports: Vietnam about 47%, Indonesia 17%, China 13%, India 13%, Mexico 5%, Cambodia 5%."
+
+[[link]]
+ticker = "CROX"
+evidence = "inferred"
+ports = ["port1114"]
+countries = ["The Netherlands"]
+document = "Crocs 2025 Comfort Report"
+date = 2026-04-30
+url = "https://s22.q4cdn.com/133460125/files/design/esg/2026/Crocs2025ComfortReport_FINAL.pdf"
+note = "One of the company's three main distribution centres is in the Netherlands, and most freight moves by sea."
+
+# Mattel
+
+[[link]]
+ticker = "MAT"
+evidence = "inferred"
+ports = ["port1188", "port2027", "port2085", "port903", "port514", "port960", "port1197"]
+countries = ["China", "Vietnam", "Indonesia", "Malaysia", "Mexico", "Thailand"]
+document = "Mattel 2025 Form 10-K, page 8 of the PDF"
+date = 2026-02-23
+url = "https://s21.q4cdn.com/605014885/files/doc_financials/2025/q4/1b590871-218d-4229-871d-1df3ea2858a6.pdf"
+note = "The main factories, its own or a supplier's, are in these six countries. Port delays are listed as a risk; no port is named."
+
+# Whirlpool
+
+[[link]]
+ticker = "WHR"
+evidence = "inferred"
+chokepoints = ["Bab el-Mandeb Strait"]
+document = "Whirlpool 2025 Annual Report, risk factors"
+date = 2026-02-11
+url = "https://ar.whirlpoolcorp.com/Whirlpool_2025_AR.pdf"
+note = "Lists the Red Sea conflict and its effect on shipping among the risks of operating abroad. The strait is the sea's southern entrance."
+
+# Matson
+
+[[link]]
+ticker = "MATX"
+evidence = "named"
+ports = ["port664", "port476", "port61", "port2040", "port824", "port1188"]
+document = "FreightWaves: Matson adds Okinawa to transpacific loop"
+date = 2016-12-22
+url = "https://www.freightwaves.com/news/matson-adds-okinawa-to-transpacific-loop"
+note = "Route of the weekly CLX service: Long Beach, Honolulu, Guam, Naha, Ningbo, Shanghai, Long Beach. An old source for a service that still runs; calls may have changed."
+
+[[link]]
+ticker = "MATX"
+evidence = "named"
+ports = ["port839"]
+document = "Port of Oakland: Port of Oakland gets two big firsts in new Matson service"
+date = 2021-08-04
+url = "https://www.portofoakland.com/?p=27782"
+note = "Oakland is a port for Matson's US-to-Hawaii ships, with a terminal of its own. The China service this article announces (CCX) ended in September 2022."
+
+[[link]]
+ticker = "MATX"
+evidence = "named"
+ports = ["port1248", "port48", "port2256"]
+document = "Alaska Business, June 2022 issue: Matson"
+date = 2022-06-01
+url = "https://digital.akbizmag.com/issue/june-2022/matson/"
+note = "Three ships sail from Tacoma to Anchorage twice a week and to Dutch Harbor weekly."
+
+[[link]]
+ticker = "MATX"
+evidence = "inferred"
+ports = ["port2085", "port903", "port1197"]
+countries = ["Vietnam", "Thailand"]
+document = "MarketBeat, on Yahoo Finance: Matson Q4 earnings call highlights"
+date = 2026-02-25
+url = "https://finance.yahoo.com/news/matson-q4-earnings-call-highlights-081224860.html"
+note = "Feeder ships bring cargo from Vietnam twice a week and from Thailand weekly, to connect at Shanghai. The Vietnamese and Thai ports are not named."
+
+# ZIM
+
+[[link]]
+ticker = "ZIM"
+evidence = "named"
+chokepoints = ["Suez Canal", "Panama Canal", "Bab el-Mandeb Strait"]
+document = "ZIM 2024 Annual Report (Form 20-F), pages 16 and 49 of the PDF"
+date = 2025-03-12
+url = "https://s203.q4cdn.com/172866090/files/doc_financials/2024/ar/ZIM-2024-20F-F-S.pdf"
+note = "Services from Asia to the US East Coast use the Suez or Panama Canal. Attacks near Bab el-Mandeb made ZIM reroute or end its Suez services."
+
+[[link]]
+ticker = "ZIM"
+evidence = "named"
+ports = ["port824", "port664", "port903", "port1414"]
+document = "ZIM news release: ZIM Launches ZIM Central China Xpress (ZX2)"
+date = 2024-06-27
+url = "https://s203.q4cdn.com/172866090/files/doc_news/ZIM-Launches-ZIM-Central-China-Xpress-ZX2---A-New-Premium-Service-Connecting-China-and-Los-Angeles--2024-vgsOkuuzcY-2024.pdf"
+note = "Two fast services: Ningbo to Los Angeles in 13 days, and Cai Mep, Yantian, Los Angeles."
+
+[[link]]
+ticker = "ZIM"
+evidence = "named"
+ports = ["port435", "port815", "port826", "port2066", "port1170", "port572"]
+document = "ZIM news release: ZIM to Restructure its Cross-Atlantic Service"
+date = 2024-10-28
+url = "https://investors.zim.com/news/news-details/2024/ZIM-to-Restructure-its-Cross-Atlantic-Service/default.aspx"
+note = "Planned route from February 2025: Mediterranean ports including Haifa, then New York, Norfolk, Savannah and Kingston, which it calls a hub. Norfolk is two ports in PortWatch."
+
+[[link]]
+ticker = "ZIM"
+evidence = "named"
+ports = ["port1069", "port824", "port1188", "port1065", "port231", "port1170", "port572"]
+document = "The Maritime Executive: ZIM Line and MSC add JAXPORT to Asia container service rotation"
+date = 2026-07-18
+url = "https://maritime-executive.com/corporate/zim-line-and-msc-add-jaxport-to-asia-container-service-rotation"
+note = "Weekly loop from Qingdao, Ningbo, Shanghai and Busan through Panama to Charleston, Savannah, Jacksonville and Kingston."
+
+# FedEx
+
+[[link]]
+ticker = "FDX"
+evidence = "named"
+ports = ["port664", "port1175", "port1248", "port1297", "port824", "port1404", "port1069", "port1414", "port1188", "port474", "port541", "port1201", "port815", "port1114"]
+document = "FedEx: International Direct Priority Ocean service page"
+date = 2026-12-27
+url = "https://fedex.com/content/fedex-com/sites/us/en_us/shipping/freight-services/international-priority-economy-ocean.html"
+note = "Undated page, read on this day, and it uses older company names. Lists these places as origins and destinations of FedEx's sea freight. A small part of a mostly air and road business."
+
+# UPS
+
+[[link]]
+ticker = "UPS"
+evidence = "named"
+ports = ["port664", "port1248"]
+document = "UPS Preferred LCL Ocean Freight Service, Asia Origins, rate card"
+date = 2020-10-31
+url = "https://gffsolutions.ups.com/rs/646-DDV-705/images/PLCL%20Card%20Asia%20to%20NA%20-%20Oct%2020.pdf"
+note = "Shipments clear customs at the ports of Los Angeles or Tacoma. An old card, dated by its last valid day."
+
+[[link]]
+ticker = "UPS"
+evidence = "inferred"
+ports = ["port1188", "port824", "port1404", "port1069", "port1414", "port425", "port474", "port541", "port1065", "port2085", "port434", "port514", "port960", "port1201", "port1297"]
+countries = ["China", "Hong Kong SAR", "Taiwan Province of China", "Korea", "Vietnam", "Indonesia", "Malaysia", "Singapore"]
+document = "UPS Preferred LCL Ocean Freight Service, Asia Origins, rate card"
+date = 2020-10-31
+url = "https://gffsolutions.ups.com/rs/646-DDV-705/images/PLCL%20Card%20Asia%20to%20NA%20-%20Oct%2020.pdf"
+note = "Lists the cities where UPS collects shared containers. It names Yantian and Nansha; for the other cities their own port is assumed. An old card, dated by its last valid day."
+
+# Expeditors
+
+[[link]]
+ticker = "EXPD"
+evidence = "named"
+chokepoints = ["Suez Canal"]
+document = "Expeditors news release: fourth quarter 2025 results"
+date = 2026-02-24
+url = "https://investor.expeditors.com/~/media/Files/E/Expeditors-IR-V2/press-release/2026/EXPDQ41.PDF"
+note = "Expects sea freight rates to stay low in 2026 as ships return to the Suez Canal, which frees capacity."
+
+[[link]]
+ticker = "EXPD"
+evidence = "inferred"
+chokepoints = ["Bab el-Mandeb Strait"]
+document = "Expeditors news release: fourth quarter 2024 results"
+date = 2025-02-18
+url = "https://investor.expeditors.com/~/media/Files/E/Expeditors-IR-V2/press-release/2025/EXPD%20Q424%20financial%20results%20FINAL%202-18-25.pdf"
+note = "Red Sea disruption lengthened voyages and raised freight rates and volumes. The strait is the sea's southern entrance."
+
+# Known problems with the data of a place, to show next to its charts.
+#   places   port ids, chokepoint names, or "all"
+#   start, end   the days concerned; leave end out if it goes on
+
+[[warning]]
+places = ["Strait of Hormuz"]
+start = 2026-03-01
+note = "GPS jamming, faked ship positions and ships that switch off their signal make counts here unreliable, for example on 27 and 28 April 2026. The start is that of the IMF's own disruption event; it gives no start for the data problem."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["Bab el-Mandeb Strait", "Suez Canal"]
+start = 2023-12-16
+note = "Ships may switch off their signal in conflict areas, which can affect counts of Red Sea traffic. The start is that of the IMF's own disruption event; it gives no start for the data problem."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["port776"]
+start = 2025-05-01
+end = 2026-04-30
+note = "Known irregularities in the ship signals at Mumbai."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["Malacca Strait"]
+start = 2021-11-01
+note = "More receivers from November 2021 raised the counts for good. Do not read the step as more trade."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["Bosporus Strait"]
+start = 2024-03-01
+end = 2024-07-31
+note = "Signals were missing at the time and filled in by the IMF in October 2024. Several areas in southeast Asia, which the IMF does not name, had the same problem."
+document = "IMF PortWatch, Data & Methodology change log"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/data-and-methodology"
+
+[[warning]]
+places = ["all"]
+start = 2022-05-12
+end = 2022-05-12
+note = "Blackout day: reporting was disrupted at the source."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["all"]
+start = 2023-02-14
+end = 2023-02-14
+note = "Blackout day: reporting was disrupted at the source."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"
+
+[[warning]]
+places = ["all"]
+start = 2024-01-09
+end = 2024-01-09
+note = "Blackout day: reporting was disrupted at the source."
+document = "IMF PortWatch FAQ"
+date = 2026-12-27
+url = "https://portwatch.imf.org/pages/faqs"

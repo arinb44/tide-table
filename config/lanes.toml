@@ -1,0 +1,1065 @@
+# The sea lanes that analysis/routes.py looks for the shortest way on. Placed by hand, good enough for a world map.
+# A route found here is a MODEL: the normal shortest way between two countries' main ports, not a voyage anyone observed.
+#   edges      lanes between two waypoints, with the chokepoint that the lane passes, spelled as in portwatch.CHOKEPOINTS
+#   waypoints  points at sea: [latitude, longitude]
+#   coasts     where goods leave or arrive: [latitude, longitude, the waypoints it is joined to ...]
+#   countries  ISO3 code: name, `coasts` for goods both ways, or `exports` and `imports` where they differ. The nearest
+#              coast wins. `via` says that goods reach the coast through another country.
+#   exports_of commodity: other coasts for the exports of a country, where the commodity leaves from somewhere else
+#   avoid      chokepoints that the large ships of some commodities do not use, on every route or only `from` and `to` some countries
+#   overland   pairs that trade mainly by pipeline, rail, road or river. `partly` means a sea route is drawn too
+#
+# Left out on purpose: the Sunda Strait, too shallow for the large loaded ships that would save the most by it, so ships
+# from the Cape go by Malacca or Lombok here; and the Oresund, 8 metres deep, so ships to the Baltic take the Great Belt,
+# which PortWatch does not count.
+
+edges = [
+    # Persian Gulf, Arabian Sea, Red Sea
+    ["gulf_head", "gulf_mid"], ["gulf_mid", "gulf_east"], ["gulf_east", "hormuz_in"], ["hormuz_in", "hormuz"],
+    ["hormuz", "oman_gulf", "Strait of Hormuz"], ["oman_gulf", "ras_al_hadd"], ["ras_al_hadd", "arabian_sea"],
+    ["ras_al_hadd", "india_west"], ["oman_gulf", "india_west"], ["ras_al_hadd", "kochi_off"], ["ras_al_hadd", "socotra_n"],
+    ["arabian_sea", "socotra_n"], ["arabian_sea", "somalia_off"], ["arabian_sea", "kochi_off"],
+    ["socotra_n", "aden_gulf"], ["aden_gulf", "bab"], ["bab", "red_south", "Bab el-Mandeb Strait"], ["red_south", "red_mid"],
+    ["red_mid", "red_north"], ["red_north", "suez_gulf"], ["suez_gulf", "port_said", "Suez Canal"], ["red_north", "aqaba"],
+    ["socotra_n", "minicoy"], ["india_west", "kochi_off"], ["kochi_off", "minicoy"], ["kochi_off", "sri_lanka_s"],
+    ["minicoy", "sri_lanka_s"], ["somalia_off", "minicoy"],
+    # Bay of Bengal, Malacca, Indonesia
+    ["sri_lanka_s", "aceh"], ["sri_lanka_s", "sri_lanka_e"], ["sri_lanka_e", "india_east"], ["india_east", "bengal"], ["bengal", "andaman_n"],
+    ["andaman_n", "malacca_nw"], ["bengal", "aceh"], ["india_east", "aceh"],
+    ["aceh", "malacca_nw"], ["malacca_nw", "malacca_n"], ["malacca_n", "malacca_s", "Malacca Strait"], ["malacca_s", "singapore_w"],
+    ["singapore_w", "singapore_e"], ["singapore_e", "scs_south"], ["singapore_e", "karimata"], ["karimata", "java_sea_w"],
+    ["java_sea_w", "java_sea_e"], ["java_sea_e", "lombok_n"], ["lombok_n", "lombok_s", "Lombok Strait"], ["lombok_n", "makassar_s"],
+    ["makassar_s", "makassar_n", "Makassar Strait"], ["makassar_n", "celebes"], ["celebes", "mindanao_s"],
+    ["mindanao_s", "philippines_e"], ["philippines_e", "philippines_ne"], ["lombok_s", "australia_nw"], ["lombok_s", "indian_e"],
+    ["australia_nw", "savu"], ["savu", "banda", "Ombai Strait"], ["banda", "molucca"], ["molucca", "mindanao_s"],
+    ["timor_sea", "savu"], ["timor_sea", "arafura"], ["timor_sea", "banda"], ["arafura", "torres_w"],
+    ["torres_w", "torres_e", "Torres Strait"], ["torres_e", "coral_n"],
+    # South China Sea to Japan
+    ["scs_south", "scs_mid"], ["scs_south", "borneo_nw"], ["borneo_nw", "palawan_w"], ["palawan_w", "manila_off"], ["borneo_nw", "scs_mid"],
+    ["scs_south", "thai_gulf_s"], ["thai_gulf_s", "thai_gulf_n"], ["thai_gulf_s", "vietnam_s"], ["vietnam_s", "scs_mid"],
+    ["scs_mid", "scs_north"], ["scs_mid", "tonkin_s"], ["scs_mid", "manila_off"], ["tonkin_s", "tonkin"], ["tonkin_s", "scs_north"],
+    ["scs_north", "hong_kong_off"], ["scs_north", "taiwan_sw"], ["scs_north", "luzon_w"], ["hong_kong_off", "taiwan_sw"],
+    ["manila_off", "luzon_nw"], ["luzon_nw", "luzon_w"], ["luzon_nw", "taiwan_sw"], ["luzon_w", "luzon_e", "Luzon Strait"], ["taiwan_sw", "luzon_w"],
+    ["luzon_e", "philippines_ne"], ["luzon_e", "taiwan_e"], ["luzon_e", "okinawa_s"], ["taiwan_e", "east_china"],
+    ["taiwan_sw", "taiwan_n", "Taiwan Strait"], ["taiwan_n", "east_china"], ["east_china", "yellow_s"],
+    ["east_china", "korea_sw"], ["east_china", "kyushu_s"], ["yellow_s", "korea_sw"], ["yellow_s", "yellow_n"],
+    ["yellow_n", "bohai_e"], ["bohai_e", "bohai_w", "Bohai Strait"], ["korea_sw", "korea_se"], ["korea_se", "japan_sea_s", "Korea Strait"],
+    ["korea_sw", "kyushu_s"], ["japan_sea_s", "japan_sea_n"], ["japan_sea_n", "tsugaru_w"], ["tsugaru_w", "tsugaru_e", "Tsugaru Strait"],
+    ["japan_sea_n", "perouse"], ["tsugaru_e", "japan_e"], ["tsugaru_e", "north_pacific_1"], ["japan_e", "tokyo_off"],
+    ["tokyo_off", "japan_s"], ["japan_s", "kyushu_s"], ["japan_s", "okinawa_s"], ["kyushu_s", "okinawa_s"], ["okinawa_s", "philippines_ne"],
+    # Pacific
+    ["japan_e", "north_pacific_1"], ["north_pacific_1", "north_pacific_2"], ["north_pacific_2", "north_pacific_3"],
+    ["north_pacific_3", "north_pacific_4"], ["north_pacific_4", "north_pacific_5"], ["north_pacific_5", "vancouver_off"],
+    ["north_pacific_5", "san_francisco_off"], ["north_pacific_4", "alaska_gulf"], ["alaska_gulf", "vancouver_off"],
+    ["north_pacific_3", "east_pacific_n"], ["east_pacific_n", "baja_off"], ["vancouver_off", "columbia_off"],
+    ["columbia_off", "san_francisco_off"], ["san_francisco_off", "los_angeles_off"], ["los_angeles_off", "baja_off"],
+    ["baja_off", "cabo_off"], ["cabo_off", "manzanillo_off"], ["cabo_off", "gulf_california"], ["manzanillo_off", "tehuantepec"], ["tehuantepec", "panama_w"],
+    ["tokyo_off", "marianas_n"], ["marianas_n", "hawaii"], ["hawaii", "los_angeles_off"], ["hawaii", "san_francisco_off"],
+    ["hawaii", "manzanillo_off"], ["marianas_n", "guam"], ["guam", "philippines_ne"], ["okinawa_s", "marianas_n"],
+    ["kyushu_s", "bonin"], ["japan_s", "bonin"], ["bonin", "pacific_mid_w"], ["pacific_mid_w", "pacific_mid"], ["luzon_e", "pacific_mid_w"],
+    ["pacific_mid", "hawaii"], ["pacific_mid", "pacific_mid_e"], ["pacific_mid_e", "pacific_se"], ["pacific_se", "chile_n"], ["pacific_se", "peru_off"],
+    ["pacific_se", "chile_mid"], ["pacific_mid_e", "peru_off"], ["pacific_mid_e", "ecuador_off"], ["hawaii", "pacific_s_1"],
+    ["pacific_s_1", "pacific_s_2"], ["pacific_s_2", "brisbane_off"], ["pacific_s_2", "new_zealand_n"], ["pacific_mid", "pacific_s_1"],
+    ["panama_w", "ecuador_off"], ["ecuador_off", "peru_n"], ["peru_n", "peru_off"], ["peru_off", "chile_n"], ["chile_n", "chile_mid"], ["chile_mid", "chile_s"],
+    ["chile_s", "magellan_w"], ["magellan_w", "magellan_1"], ["magellan_1", "magellan_2", "Magellan Strait"], ["magellan_2", "magellan_3"], ["magellan_3", "magellan_e"], ["magellan_e", "patagonia"],
+    ["panama_w", "pacific_s_4"], ["pacific_s_4", "pacific_s_3"], ["pacific_s_3", "new_zealand_n"], ["chile_mid", "pacific_s_5"], ["pacific_s_5", "new_zealand_n"],
+    ["new_zealand_n", "sydney_off"], ["new_zealand_n", "brisbane_off"],
+    # Australia
+    ["sydney_off", "brisbane_off"], ["brisbane_off", "coral_s"], ["coral_s", "coral_n"], ["coral_n", "solomon"],
+    ["solomon", "new_ireland"], ["new_ireland", "guam"], ["new_ireland", "philippines_e"], ["coral_nw", "coral_n"], ["coral_nw", "torres_e"], ["coral_nw", "coral_s"],
+    ["sydney_off", "gabo"], ["gabo", "bass"], ["bass", "bight"], ["bight", "leeuwin"], ["leeuwin", "perth_off"], ["perth_off", "shark_bay"],
+    ["shark_bay", "australia_nw"], ["shark_bay", "lombok_s"], ["perth_off", "indian_mid"], ["leeuwin", "indian_s"], ["australia_nw", "indian_e"],
+    ["indian_e", "indian_mid"], ["indian_e", "sri_lanka_s"], ["indian_mid", "sri_lanka_s"], ["shark_bay", "sri_lanka_s"],
+    # Indian Ocean and Africa's east
+    ["indian_mid", "mauritius_s"], ["mauritius_s", "agulhas"], ["mauritius_s", "aceh"], ["mauritius_s", "lombok_s"], ["indian_s", "agulhas"],
+    ["agulhas", "east_london"], ["east_london", "durban_off"], ["durban_off", "maputo_off"], ["durban_off", "madagascar_s"], ["madagascar_s", "mauritius_s"], ["maputo_off", "inhambane"], ["inhambane", "beira_off"],
+    ["beira_off", "angoche"], ["angoche", "mozambique_n"], ["mozambique_n", "zanzibar_off"], ["zanzibar_off", "mombasa_off"], ["mombasa_off", "somalia_off"],
+    ["somalia_off", "guardafui"], ["guardafui", "socotra_n"], ["mozambique_n", "somalia_off"], ["zanzibar_off", "sri_lanka_s"],
+    ["mozambique_n", "madagascar_n"], ["madagascar_n", "aceh"], ["madagascar_n", "madagascar_e"], ["madagascar_e", "mauritius_s"], ["somalia_off", "sri_lanka_s"],
+    ["agulhas", "cape", "Cape of Good Hope"],
+    # Atlantic
+    ["cape", "cape_w"], ["cape_w", "namibia_off"], ["namibia_off", "angola_s"], ["angola_s", "angola_n"], ["angola_n", "gabon_off"],
+    ["gabon_off", "bonny_off"], ["bonny_off", "guinea_gulf"], ["gabon_off", "guinea_gulf"], ["guinea_gulf", "liberia_off"], ["liberia_off", "guinea_off"],
+    ["guinea_off", "dakar_off"], ["dakar_off", "mauritania_off"], ["mauritania_off", "canary"], ["canary", "morocco_off"], ["morocco_off", "gibraltar_w"],
+    ["cape_w", "atlantic_se"], ["atlantic_se", "liberia_off"], ["atlantic_se", "guinea_off"], ["cape", "atlantic_s"], ["atlantic_s", "santos_off"], ["atlantic_s", "plate_off"],
+    ["cape_w", "atlantic_se_2"], ["atlantic_se_2", "recife_off"], ["atlantic_se_2", "atlantic_w_1"], ["angola_s", "atlantic_se"], ["bonny_off", "atlantic_e"], ["gabon_off", "atlantic_e"], ["atlantic_e", "cape_w"],
+    ["angola_n", "recife_off"], ["angola_n", "liberia_off"], ["guinea_gulf", "recife_off"], ["liberia_off", "natal_off"],
+    ["patagonia", "plate_off"], ["plate_off", "santos_off"], ["santos_off", "cabo_frio"], ["cabo_frio", "abrolhos"], ["abrolhos", "recife_off"],
+    ["recife_off", "natal_off"], ["natal_off", "amazon_off"], ["natal_off", "dakar_off"], ["natal_off", "atlantic_w_1"], ["amazon_off", "guyana_off"], ["guyana_off", "trinidad_e"],
+    ["amazon_off", "atlantic_w_2"], ["trinidad_e", "caribbean_se"], ["trinidad_e", "atlantic_w_2"], ["guyana_off", "atlantic_w_2"],
+    ["atlantic_w_1", "atlantic_w_2"], ["atlantic_w_1", "mona_n"], ["atlantic_w_2", "mona_n"], ["atlantic_w_1", "dakar_off"], ["atlantic_w_2", "dakar_off"],
+    ["liberia_off", "atlantic_w_1"], ["atlantic_w_1", "atlantic_mid"], ["atlantic_w_2", "canary"], ["atlantic_w_2", "azores_s"],
+    ["caribbean_se", "caribbean_s"], ["caribbean_s", "mona_s"], ["mona_s", "mona_n", "Mona Passage"], ["caribbean_s", "caribbean_sw"],
+    ["caribbean_sw", "colon"], ["colon", "panama_w", "Panama Canal"], ["caribbean_sw", "windward_s"], ["mona_s", "windward_s"], ["mona_s", "caribbean_sw"], ["caribbean_se", "mona_s"], ["caribbean_s", "windward_s"],
+    ["windward_s", "windward_n", "Windward Passage"], ["windward_s", "cayman"], ["colon", "honduras_e"], ["honduras_e", "cayman"], ["cayman", "yucatan_s"], ["honduras_e", "yucatan_s"], ["honduras_e", "honduras_n"], ["honduras_n", "yucatan_s"],
+    ["yucatan_s", "yucatan_n", "Yucatan Channel"], ["yucatan_n", "gulf_mexico"], ["yucatan_n", "campeche"], ["campeche", "gulf_mexico"], ["yucatan_n", "florida_strait"],
+    ["gulf_mexico", "houston_off"], ["gulf_mexico", "florida_strait"], ["houston_off", "campeche"], ["florida_strait", "florida_se"], ["florida_se", "florida_e"], ["florida_strait", "bahama_channel"], ["bahama_channel", "windward_n"],
+    ["florida_e", "hatteras"], ["florida_e", "bermuda_s"], ["bermuda_s", "azores_s"], ["bermuda_s", "atlantic_nw"], ["windward_n", "bahamas_e"], ["bahamas_e", "hatteras"],
+    ["bahamas_e", "new_york_off"], ["bahamas_e", "bermuda_s"], ["mona_n", "bahamas_e"], ["mona_n", "new_york_off"], ["mona_n", "atlantic_mid"], ["mona_n", "azores_s"], ["windward_n", "mona_n"],
+    ["hatteras", "new_york_off"], ["new_york_off", "nova_scotia_off"], ["nova_scotia_off", "newfoundland_s"], ["nova_scotia_off", "cape_breton"], ["cape_breton", "cabot"], ["cabot", "st_lawrence"], ["cabot", "newfoundland_s"],
+    ["newfoundland_s", "atlantic_n"], ["newfoundland_s", "atlantic_nw"], ["atlantic_nw", "atlantic_n"], ["atlantic_nw", "azores_n"], ["new_york_off", "atlantic_nw"], ["hatteras", "atlantic_nw"],
+    ["atlantic_n", "channel_w"], ["atlantic_n", "ireland_s"], ["azores_n", "channel_w"], ["azores_n", "finisterre"], ["azores_n", "gibraltar_w"], ["azores_s", "gibraltar_w"], ["azores_s", "azores_n"], ["atlantic_mid", "azores_s"], ["atlantic_mid", "azores_n"],
+    ["newfoundland_s", "labrador"], ["labrador", "greenland_sw"], ["greenland_sw", "farewell"], ["farewell", "scotland_nw"], ["farewell", "iceland_s"], ["farewell", "atlantic_n"], ["iceland_s", "scotland_nw"],
+    # Europe's west and north
+    ["gibraltar_w", "st_vincent"], ["st_vincent", "lisbon_off"], ["lisbon_off", "finisterre"], ["finisterre", "ushant"], ["finisterre", "biscay"], ["biscay", "ushant"], ["ushant", "channel_w"],
+    ["finisterre", "ireland_s"], ["channel_w", "ireland_s"], ["ushant", "channel"], ["channel_w", "channel"], ["channel", "dover_w"], ["dover_w", "dover_e", "Dover Strait"], ["dover_e", "north_sea_s"],
+    ["north_sea_s", "german_bight"], ["north_sea_s", "north_sea"], ["german_bight", "jutland"], ["north_sea", "jutland"], ["north_sea", "norway_sw"], ["jutland", "skagen"], ["norway_sw", "skagen"],
+    ["north_sea", "scotland_ne"], ["norway_sw", "scotland_ne"], ["scotland_ne", "scotland_nw"], ["scotland_nw", "ireland_w"], ["ireland_w", "ireland_sw"], ["ireland_sw", "ireland_s"],
+    ["skagen", "kattegat"], ["kattegat", "belt"], ["belt", "baltic_sw"], ["baltic_sw", "bornholm"], ["bornholm", "baltic"], ["baltic", "finland_gulf_w"], ["finland_gulf_w", "finland_gulf_e"], ["bornholm", "gdansk_off"], ["gdansk_off", "baltic"], ["baltic", "bothnia"], ["finland_gulf_w", "bothnia"],
+    ["norway_sw", "norway_w"], ["norway_w", "scotland_ne"], ["norway_w", "norway_nw"], ["norway_nw", "north_cape"], ["norway_nw", "iceland_s"], ["north_cape", "barents"], ["barents", "novaya_w"], ["novaya_w", "novaya_n"], ["novaya_n", "kara"], ["norway_nw", "scotland_ne"],
+    # Mediterranean and Black Sea
+    ["gibraltar_w", "alboran", "Gibraltar Strait"], ["alboran", "algiers_off"], ["alboran", "cartagena_off"], ["cartagena_off", "balearic_n"], ["balearic_n", "lions"], ["algiers_off", "sardinia_w"], ["algiers_off", "tunis_n"], ["lions", "sardinia_w"],
+    ["sardinia_w", "tunis_n"], ["sardinia_w", "algiers_off"], ["lions", "ligurian"], ["ligurian", "tyrrhenian"], ["tyrrhenian", "tunis_n"], ["tyrrhenian", "messina_n"], ["messina_n", "messina_s"], ["messina_s", "ionian"], ["messina_s", "malta"],
+    ["tunis_n", "sicily_channel"], ["sicily_channel", "malta"], ["malta", "crete_s"], ["malta", "ionian"], ["malta", "sirte"], ["malta", "tunis_e"], ["sicily_channel", "tunis_e"], ["sirte", "crete_s"], ["ionian", "otranto"], ["otranto", "adriatic"], ["adriatic", "adriatic_n"], ["ionian", "kythira"], ["ionian", "crete_s"], ["malta", "kythira"],
+    ["crete_s", "port_said"], ["crete_s", "cyprus_w"], ["cyprus_w", "iskenderun_off"], ["port_said", "levant"], ["levant", "iskenderun_off"], ["port_said", "cyprus_w"], ["kythira", "aegean"], ["crete_s", "rhodes"], ["rhodes", "aegean"], ["rhodes", "port_said"], ["rhodes", "cyprus_w"],
+    ["aegean", "aegean_n"], ["aegean_n", "marmara"], ["marmara", "black_sw", "Bosporus Strait"], ["black_sw", "black_w"], ["black_sw", "black_mid"], ["black_w", "odesa_off"], ["black_mid", "black_ne"], ["black_mid", "black_se"], ["black_ne", "black_se"], ["black_ne", "azov", "Kerch Strait"],
+]
+
+[waypoints]
+gulf_head = [29.0, 49.4]
+gulf_mid = [27.3, 51.2]
+gulf_east = [25.8, 53.6]
+hormuz_in = [26.1, 55.4]
+hormuz = [26.5, 56.4]
+oman_gulf = [25.0, 57.8]
+ras_al_hadd = [22.6, 60.3]
+arabian_sea = [14.0, 60.0]
+socotra_n = [13.4, 52.5]
+aden_gulf = [12.1, 46.5]
+bab = [12.5, 43.4]
+red_south = [15.0, 41.7]
+red_mid = [20.5, 38.5]
+red_north = [27.2, 34.4]
+suez_gulf = [29.7, 32.6]
+aqaba = [28.0, 34.6]
+port_said = [31.8, 32.3]
+india_west = [18.7, 71.2]
+kochi_off = [8.6, 75.8]
+minicoy = [8.0, 73.0]
+sri_lanka_s = [5.5, 80.5]
+sri_lanka_e = [7.2, 82.5]
+india_east = [14.0, 81.5]
+bengal = [19.5, 89.0]
+andaman_n = [15.0, 95.0]
+aceh = [6.3, 94.8]
+malacca_nw = [6.0, 97.5]
+malacca_n = [3.7, 99.9]
+malacca_s = [2.2, 101.7]
+singapore_w = [1.15, 103.4]
+singapore_e = [1.3, 104.5]
+karimata = [-2.5, 108.9]
+java_sea_w = [-5.3, 108.2]
+java_sea_e = [-5.8, 113.5]
+lombok_n = [-7.6, 116.2]
+lombok_s = [-9.4, 115.7]
+makassar_s = [-4.6, 117.9]
+makassar_n = [1.2, 119.3]
+celebes = [3.6, 122.5]
+mindanao_s = [4.6, 125.9]
+philippines_e = [9.0, 127.4]
+philippines_ne = [18.6, 125.0]
+australia_nw = [-19.4, 116.3]
+savu = [-10.0, 122.5]
+banda = [-6.9, 126.6]
+molucca = [0.5, 126.4]
+timor_sea = [-10.8, 128.2]
+arafura = [-10.0, 135.0]
+torres_w = [-10.6, 141.4]
+torres_e = [-9.9, 144.0]
+scs_south = [4.5, 105.8]
+borneo_nw = [5.5, 113.0]
+palawan_w = [10.0, 117.2]
+manila_off = [14.2, 119.8]
+luzon_nw = [18.6, 119.8]
+thai_gulf_s = [7.8, 103.0]
+thai_gulf_n = [11.8, 100.8]
+vietnam_s = [8.0, 106.0]
+scs_mid = [11.0, 110.6]
+scs_north = [18.0, 113.0]
+tonkin_s = [17.0, 108.6]
+tonkin = [20.0, 107.8]
+hong_kong_off = [21.7, 114.4]
+taiwan_sw = [22.2, 118.6]
+taiwan_n = [26.3, 121.2]
+taiwan_e = [23.8, 122.8]
+luzon_w = [20.4, 119.8]
+luzon_e = [20.6, 122.6]
+okinawa_s = [25.4, 128.4]
+east_china = [30.4, 123.6]
+yellow_s = [35.0, 123.2]
+yellow_n = [37.7, 123.2]
+bohai_e = [38.4, 121.3]
+bohai_w = [38.6, 119.6]
+korea_sw = [33.0, 125.8]
+korea_se = [34.0, 128.4]
+japan_sea_s = [35.8, 130.6]
+japan_sea_n = [40.8, 137.6]
+tsugaru_w = [41.1, 139.8]
+tsugaru_e = [41.6, 141.8]
+perouse = [45.7, 141.4]
+kyushu_s = [30.5, 130.3]
+japan_s = [32.9, 135.6]
+tokyo_off = [34.5, 139.9]
+japan_e = [36.6, 142.0]
+bonin = [27.5, 141.0]
+marianas_n = [21.5, 145.0]
+guam = [13.7, 144.3]
+north_pacific_1 = [42.5, 150.0]
+north_pacific_2 = [47.0, 163.0]
+north_pacific_3 = [49.5, 179.0]
+north_pacific_4 = [50.0, -165.0]
+north_pacific_5 = [47.5, -142.0]
+alaska_gulf = [56.0, -147.0]
+east_pacific_n = [43.0, -150.0]
+vancouver_off = [48.5, -125.6]
+columbia_off = [46.1, -124.9]
+san_francisco_off = [37.5, -123.4]
+los_angeles_off = [33.4, -119.3]
+baja_off = [28.0, -116.6]
+cabo_off = [22.3, -110.8]
+manzanillo_off = [18.4, -105.0]
+tehuantepec = [14.2, -96.0]
+panama_w = [7.0, -79.9]
+hawaii = [20.7, -158.2]
+pacific_mid_w = [21.0, 160.0]
+pacific_mid = [13.0, -174.0]
+pacific_mid_e = [-1.0, -135.0]
+pacific_se = [-13.0, -103.0]
+pacific_s_1 = [-5.0, -171.0]
+pacific_s_2 = [-22.0, 173.0]
+pacific_s_3 = [-30.0, -150.0]
+pacific_s_4 = [-15.0, -110.0]
+pacific_s_5 = [-40.0, -125.0]
+ecuador_off = [-2.0, -82.0]
+peru_n = [-6.5, -82.0]
+peru_off = [-13.0, -78.0]
+chile_n = [-22.5, -71.3]
+chile_mid = [-33.0, -72.6]
+chile_s = [-44.0, -76.0]
+magellan_w = [-52.6, -75.6]
+magellan_1 = [-53.7, -72.3]
+magellan_2 = [-53.4, -70.6]
+magellan_3 = [-52.6, -69.8]
+magellan_e = [-52.5, -67.8]
+gulf_california = [25.5, -110.2]
+new_zealand_n = [-34.0, 173.5]
+sydney_off = [-34.0, 152.2]
+brisbane_off = [-26.5, 154.2]
+coral_s = [-20.5, 154.0]
+coral_n = [-12.3, 154.4]
+coral_nw = [-17.5, 147.6]
+solomon = [-7.8, 153.8]
+new_ireland = [-3.5, 153.9]
+gabo = [-38.0, 150.4]
+bass = [-39.3, 145.6]
+bight = [-37.2, 131.0]
+leeuwin = [-35.2, 114.8]
+perth_off = [-32.0, 115.2]
+shark_bay = [-24.5, 112.6]
+indian_e = [-11.0, 105.0]
+indian_mid = [-16.0, 88.0]
+indian_s = [-38.0, 70.0]
+mauritius_s = [-24.0, 60.0]
+madagascar_s = [-27.5, 46.0]
+madagascar_n = [-10.5, 50.0]
+madagascar_e = [-17.5, 51.0]
+agulhas = [-35.4, 20.8]
+east_london = [-34.3, 26.6]
+durban_off = [-30.3, 31.6]
+maputo_off = [-26.2, 33.8]
+inhambane = [-24.2, 36.2]
+beira_off = [-20.0, 36.6]
+angoche = [-16.8, 40.6]
+mozambique_n = [-12.5, 41.7]
+zanzibar_off = [-6.8, 40.4]
+mombasa_off = [-4.0, 40.8]
+somalia_off = [3.5, 49.5]
+guardafui = [11.5, 52.0]
+cape = [-35.0, 18.2]
+cape_w = [-33.0, 16.8]
+namibia_off = [-23.5, 13.6]
+angola_s = [-16.0, 11.2]
+angola_n = [-6.5, 11.5]
+gabon_off = [-0.8, 8.2]
+bonny_off = [3.7, 6.8]
+guinea_gulf = [3.6, 2.0]
+liberia_off = [3.6, -8.5]
+guinea_off = [8.5, -14.8]
+dakar_off = [14.7, -18.2]
+mauritania_off = [20.8, -18.0]
+canary = [28.3, -13.6]
+morocco_off = [33.6, -8.9]
+atlantic_e = [-17.0, 8.5]
+atlantic_se = [-13.0, -4.0]
+atlantic_se_2 = [-20.0, -10.0]
+atlantic_s = [-32.0, -15.0]
+atlantic_w_1 = [3.0, -34.0]
+atlantic_w_2 = [13.0, -53.0]
+atlantic_mid = [27.0, -40.0]
+patagonia = [-46.0, -64.0]
+plate_off = [-36.0, -54.0]
+santos_off = [-25.0, -45.0]
+cabo_frio = [-23.6, -41.2]
+abrolhos = [-17.5, -37.6]
+recife_off = [-8.0, -34.0]
+natal_off = [-4.0, -34.9]
+amazon_off = [3.5, -48.5]
+guyana_off = [8.0, -57.5]
+trinidad_e = [11.2, -60.2]
+caribbean_se = [13.0, -62.5]
+caribbean_s = [13.2, -69.5]
+caribbean_sw = [12.6, -76.5]
+colon = [9.8, -79.9]
+mona_s = [16.8, -68.0]
+mona_n = [19.8, -67.8]
+windward_s = [17.4, -75.2]
+windward_n = [20.9, -73.6]
+bahamas_e = [24.5, -73.0]
+bahama_channel = [22.2, -77.2]
+honduras_e = [16.0, -81.5]
+honduras_n = [16.8, -86.5]
+cayman = [18.9, -81.5]
+yucatan_s = [21.0, -85.7]
+yucatan_n = [22.6, -85.9]
+gulf_mexico = [26.3, -89.5]
+houston_off = [28.8, -94.3]
+campeche = [21.5, -93.0]
+florida_strait = [24.0, -81.5]
+florida_se = [25.4, -79.8]
+florida_e = [27.5, -79.6]
+hatteras = [35.0, -74.9]
+bermuda_s = [31.0, -65.0]
+new_york_off = [40.2, -73.2]
+nova_scotia_off = [42.9, -65.5]
+cape_breton = [45.0, -60.3]
+cabot = [47.3, -60.0]
+st_lawrence = [49.3, -64.8]
+newfoundland_s = [46.0, -53.0]
+labrador = [54.0, -52.0]
+greenland_sw = [62.0, -52.0]
+farewell = [58.8, -44.0]
+iceland_s = [63.0, -20.0]
+atlantic_n = [49.6, -30.0]
+atlantic_nw = [42.0, -48.0]
+azores_n = [40.5, -28.0]
+azores_s = [35.5, -28.0]
+gibraltar_w = [35.9, -6.6]
+st_vincent = [36.7, -9.3]
+lisbon_off = [38.7, -9.9]
+finisterre = [43.6, -9.8]
+biscay = [44.8, -3.5]
+ushant = [48.6, -6.0]
+channel_w = [49.2, -6.6]
+ireland_s = [51.0, -8.0]
+ireland_w = [54.3, -11.3]
+ireland_sw = [51.2, -11.0]
+channel = [50.1, -2.0]
+dover_w = [50.6, 0.8]
+dover_e = [51.3, 1.9]
+north_sea_s = [52.4, 3.4]
+north_sea = [56.0, 3.5]
+german_bight = [54.0, 6.8]
+jutland = [57.2, 7.8]
+norway_sw = [57.8, 5.5]
+norway_w = [61.5, 3.8]
+norway_nw = [67.5, 9.0]
+north_cape = [71.8, 25.0]
+barents = [71.5, 45.0]
+novaya_w = [76.0, 53.0]
+novaya_n = [77.5, 68.0]
+kara = [73.8, 72.5]
+scotland_ne = [59.2, -1.8]
+scotland_nw = [59.0, -6.5]
+skagen = [58.0, 10.6]
+kattegat = [56.8, 11.6]
+belt = [55.3, 11.0]
+baltic_sw = [54.5, 11.9]
+bornholm = [54.9, 14.2]
+gdansk_off = [54.9, 18.9]
+baltic = [57.0, 19.8]
+bothnia = [59.8, 19.6]
+finland_gulf_w = [59.4, 22.3]
+finland_gulf_e = [59.9, 26.6]
+alboran = [36.1, -3.5]
+cartagena_off = [37.4, -0.4]
+balearic_n = [40.4, 2.3]
+lions = [42.6, 4.6]
+algiers_off = [37.3, 3.0]
+sardinia_w = [38.6, 7.8]
+tunis_n = [37.8, 10.0]
+ligurian = [43.4, 9.0]
+tyrrhenian = [40.5, 11.5]
+messina_n = [38.6, 15.3]
+messina_s = [37.6, 15.6]
+sicily_channel = [37.0, 11.6]
+malta = [35.7, 15.0]
+sirte = [32.8, 18.2]
+tunis_e = [34.7, 11.8]
+ionian = [37.0, 19.0]
+otranto = [40.2, 18.9]
+adriatic = [42.8, 15.6]
+adriatic_n = [45.0, 13.1]
+kythira = [36.0, 22.8]
+crete_s = [34.3, 24.5]
+rhodes = [35.6, 27.6]
+aegean = [37.6, 24.9]
+aegean_n = [39.7, 25.4]
+marmara = [40.7, 27.8]
+cyprus_w = [34.6, 31.8]
+iskenderun_off = [36.0, 34.8]
+levant = [33.0, 34.4]
+black_sw = [41.7, 29.4]
+black_w = [43.8, 30.3]
+odesa_off = [45.9, 31.0]
+black_mid = [43.0, 34.0]
+black_ne = [44.4, 37.2]
+black_se = [41.9, 40.6]
+azov = [45.8, 36.8]
+
+[coasts]
+# Asia
+"Basra" = [29.7, 48.8, "gulf_head"]
+"Mina al Ahmadi" = [29.0, 48.3, "gulf_head"]
+"Ras Tanura" = [26.8, 50.2, "gulf_mid"]
+"Ras al-Khair" = [27.5, 49.3, "gulf_mid"]
+"Sitra" = [26.2, 50.7, "gulf_mid"]
+"Kharg Island" = [29.1, 50.3, "gulf_mid", "gulf_head"]
+"Bandar Abbas" = [27.0, 56.1, "hormuz"]
+"Ras Laffan" = [25.9, 51.7, "gulf_mid", "gulf_east"]
+"Jebel Ali" = [25.1, 55.0, "gulf_east", "hormuz_in"]
+"Sohar" = [24.4, 56.9, "oman_gulf"]
+"Sur" = [22.7, 59.6, "ras_al_hadd"]
+"Aden" = [12.7, 45.0, "aden_gulf", "bab"]
+"Aqaba" = [29.4, 34.9, "aqaba"]
+"Ashdod" = [31.8, 34.6, "levant"]
+"Beirut" = [33.9, 35.4, "levant"]
+"Baniyas" = [35.2, 35.9, "levant", "iskenderun_off"]
+"Limassol" = [34.6, 33.0, "cyprus_w"]
+"Ceyhan" = [36.8, 35.8, "iskenderun_off"]
+"Aliaga" = [38.8, 26.8, "aegean_n", "aegean"]
+"Batumi" = [41.7, 41.6, "black_se"]
+"Karachi" = [24.8, 66.9, "oman_gulf", "ras_al_hadd", "india_west"]
+"Sikka" = [22.5, 69.5, "ras_al_hadd", "india_west", "oman_gulf"]
+"Paradip" = [20.2, 86.7, "bengal", "india_east"]
+"Colombo" = [6.9, 79.8, "sri_lanka_s", "kochi_off"]
+"Male" = [4.2, 73.5, "minicoy"]
+"Chittagong" = [22.2, 91.7, "bengal"]
+"Yangon" = [16.4, 96.3, "andaman_n"]
+"Laem Chabang" = [13.0, 100.8, "thai_gulf_n"]
+"Sihanoukville" = [10.6, 103.4, "thai_gulf_s"]
+"Vung Tau" = [10.3, 107.1, "vietnam_s", "scs_mid"]
+"Hai Phong" = [20.7, 106.8, "tonkin"]
+"Port Klang" = [3.0, 101.3, "malacca_s", "malacca_n"]
+"Kuantan" = [3.9, 103.5, "scs_south"]
+"Bintulu" = [3.3, 113.0, "borneo_nw"]
+"Lumut" = [4.8, 114.4, "borneo_nw"]
+"Singapore" = [1.2, 103.8, "singapore_w", "singapore_e"]
+"Jakarta" = [-6.0, 106.9, "java_sea_w"]
+"Balikpapan" = [-1.3, 117.0, "makassar_s", "makassar_n"]
+"Gresik" = [-7.1, 112.7, "java_sea_e"]
+"Morowali" = [-3.0, 122.4, "molucca", "banda"]
+"Amamapare" = [-5.0, 136.7, "arafura", "banda"]
+"Dili" = [-8.5, 125.6, "banda"]
+"Manila" = [14.5, 120.6, "manila_off"]
+"Kaohsiung" = [22.5, 120.2, "taiwan_sw", "luzon_w"]
+"Hong Kong" = [22.2, 114.2, "hong_kong_off"]
+"Ningbo" = [30.0, 122.2, "east_china", "taiwan_n"]
+"Tianjin" = [38.8, 117.9, "bohai_w"]
+"Rajin" = [42.2, 130.4, "japan_sea_n", "japan_sea_s"]
+"Ulsan" = [35.4, 129.6, "japan_sea_s"]
+"Tokyo Bay" = [35.1, 139.8, "tokyo_off"]
+"Kozmino" = [42.7, 133.1, "japan_sea_n", "japan_sea_s"]
+"Prigorodnoye" = [46.5, 142.8, "perouse"]
+# Europe
+"Primorsk" = [60.2, 28.5, "finland_gulf_e"]
+"Novorossiysk" = [44.6, 37.8, "black_ne"]
+"Murmansk" = [69.4, 33.6, "north_cape", "barents"]
+"Sabetta" = [71.4, 72.6, "kara"]
+"Odesa" = [46.4, 30.9, "odesa_off"]
+"Constanta" = [44.1, 28.8, "black_w", "black_sw"]
+"Burgas" = [42.5, 27.8, "black_sw", "black_w"]
+"Piraeus" = [37.8, 23.6, "aegean"]
+"Thessaloniki" = [40.3, 22.9, "aegean_n"]
+"Durres" = [41.3, 19.3, "otranto", "adriatic"]
+"Bar" = [42.1, 19.0, "adriatic"]
+"Rijeka" = [45.2, 14.4, "adriatic_n"]
+"Koper" = [45.6, 13.6, "adriatic_n"]
+"Marsaxlokk" = [35.8, 14.6, "malta"]
+"Augusta" = [37.2, 15.4, "messina_s"]
+"Genoa" = [44.3, 8.9, "ligurian"]
+"Fos (Marseille)" = [43.3, 4.9, "lions"]
+"Le Havre" = [49.5, 0.0, "channel", "dover_w"]
+"Barcelona" = [41.3, 2.2, "balearic_n"]
+"Cartagena" = [37.5, -0.9, "cartagena_off"]
+"Huelva" = [37.0, -7.0, "gibraltar_w"]
+"Bilbao" = [43.5, -3.1, "biscay"]
+"Gibraltar" = [36.1, -5.3, "gibraltar_w"]
+"Sines" = [37.9, -9.0, "st_vincent", "lisbon_off"]
+"Antwerp" = [51.4, 3.5, "north_sea_s", "dover_e"]
+"Rotterdam" = [52.0, 3.9, "north_sea_s"]
+"Wilhelmshaven" = [53.8, 7.9, "german_bight"]
+"Immingham" = [53.6, 0.3, "north_sea_s", "north_sea"]
+"Southampton" = [50.6, -1.3, "channel"]
+"Cork" = [51.7, -8.2, "ireland_s"]
+"Fredericia" = [55.5, 10.3, "belt"]
+"Gothenburg" = [57.6, 11.6, "kattegat", "skagen"]
+"Mongstad" = [60.8, 4.7, "norway_w"]
+"Hammerfest" = [70.9, 23.3, "north_cape", "norway_nw"]
+"Porvoo" = [60.0, 25.5, "finland_gulf_e", "finland_gulf_w"]
+"Tallinn" = [59.6, 24.7, "finland_gulf_e", "finland_gulf_w"]
+"Riga" = [57.4, 21.4, "baltic"]
+"Klaipeda" = [55.7, 20.9, "gdansk_off", "baltic"]
+"Gdansk" = [54.5, 18.8, "gdansk_off"]
+"Reykjavik" = [64.1, -22.5, "iceland_s"]
+"Nuuk" = [64.1, -52.0, "greenland_sw"]
+# Africa
+"Arzew" = [36.0, -0.2, "alboran", "algiers_off"]
+"Skikda" = [37.0, 6.9, "algiers_off", "tunis_n"]
+"Skhira" = [34.3, 10.4, "tunis_e"]
+"Marsa el Brega" = [30.6, 19.4, "sirte"]
+"Alexandria" = [31.4, 29.7, "port_said", "crete_s"]
+"Ain Sukhna" = [29.5, 32.5, "suez_gulf"]
+"Port Sudan" = [19.7, 37.4, "red_mid"]
+"Massawa" = [15.7, 39.7, "red_south"]
+"Djibouti" = [11.7, 43.3, "bab", "aden_gulf"]
+"Berbera" = [10.6, 45.0, "aden_gulf"]
+"Mombasa" = [-4.1, 39.8, "mombasa_off"]
+"Dar es Salaam" = [-6.8, 39.5, "zanzibar_off"]
+"Nacala" = [-14.5, 40.8, "mozambique_n", "angoche"]
+"Beira" = [-19.9, 35.0, "beira_off"]
+"Maputo" = [-26.0, 32.8, "maputo_off"]
+"Toamasina" = [-18.1, 49.5, "madagascar_e"]
+"Port Louis" = [-20.2, 57.5, "mauritius_s"]
+"Victoria" = [-4.6, 55.5, "somalia_off"]
+"Moroni" = [-11.7, 43.2, "mozambique_n"]
+"Durban" = [-29.9, 31.1, "durban_off"]
+"Richards Bay" = [-28.8, 32.2, "durban_off"]
+"Saldanha Bay" = [-33.0, 17.9, "cape_w"]
+"Walvis Bay" = [-22.9, 14.4, "namibia_off"]
+"Luanda" = [-8.8, 13.2, "angola_n", "angola_s"]
+"Banana" = [-6.0, 12.3, "angola_n"]
+"Pointe-Noire" = [-4.8, 11.8, "angola_n", "gabon_off"]
+"Port-Gentil" = [-0.7, 8.7, "gabon_off"]
+"Sao Tome" = [0.3, 6.7, "gabon_off"]
+"Malabo" = [3.8, 8.8, "bonny_off", "gabon_off"]
+"Kribi" = [2.9, 9.8, "bonny_off", "gabon_off"]
+"Bonny" = [4.3, 7.2, "bonny_off"]
+"Cotonou" = [6.3, 2.4, "guinea_gulf"]
+"Lome" = [6.1, 1.3, "guinea_gulf"]
+"Tema" = [5.6, 0.0, "guinea_gulf"]
+"Abidjan" = [5.2, -4.0, "liberia_off", "guinea_gulf"]
+"Monrovia" = [6.3, -10.9, "liberia_off", "guinea_off"]
+"Freetown" = [8.5, -13.3, "guinea_off"]
+"Conakry" = [9.5, -13.8, "guinea_off"]
+"Bissau" = [11.8, -16.2, "guinea_off", "dakar_off"]
+"Banjul" = [13.5, -16.8, "dakar_off"]
+"Dakar" = [14.7, -17.5, "dakar_off"]
+"Praia" = [14.9, -23.5, "dakar_off"]
+"Nouakchott" = [18.0, -16.1, "mauritania_off", "dakar_off"]
+"Jorf Lasfar" = [33.1, -8.7, "morocco_off"]
+# America
+"Montreal" = [49.8, -66.5, "st_lawrence"]
+"Vancouver" = [48.5, -123.6, "vancouver_off"]
+"Whiffen Head" = [47.0, -54.0, "newfoundland_s"]
+"New York" = [40.5, -73.9, "new_york_off"]
+"Houston" = [29.4, -94.7, "houston_off"]
+"New Orleans" = [29.0, -89.9, "gulf_mexico"]
+"Tampa" = [27.6, -82.9, "florida_strait", "gulf_mexico"]
+"Los Angeles" = [33.7, -118.3, "los_angeles_off"]
+"Hamilton" = [32.3, -64.8, "bermuda_s"]
+"Coatzacoalcos" = [18.3, -94.4, "campeche"]
+"Manzanillo" = [19.0, -104.4, "manzanillo_off"]
+"Guaymas" = [27.8, -111.0, "gulf_california"]
+"Belize City" = [17.4, -87.9, "honduras_n"]
+"Puerto Barrios" = [15.9, -88.4, "honduras_n"]
+"Puerto Cortes" = [15.9, -87.9, "honduras_n"]
+"Acajutla" = [13.5, -89.9, "tehuantepec"]
+"Corinto" = [12.4, -87.3, "tehuantepec"]
+"Limon" = [10.0, -82.9, "colon"]
+"Colon" = [9.4, -79.9, "colon"]
+"Havana" = [23.2, -82.4, "florida_strait"]
+"Moa" = [20.8, -74.8, "windward_n"]
+"Kingston" = [17.8, -76.8, "windward_s"]
+"Port-au-Prince" = [18.7, -73.0, "windward_s"]
+"Haina" = [18.3, -70.0, "mona_s"]
+"San Juan" = [18.6, -66.1, "mona_n"]
+"Freeport" = [26.5, -78.7, "florida_e"]
+"Leeward Islands" = [17.2, -62.2, "caribbean_se"]
+"Windward Islands" = [13.5, -61.2, "caribbean_se"]
+"Point Fortin" = [10.8, -61.8, "caribbean_se"]
+"Willemstad" = [12.2, -69.1, "caribbean_s"]
+"Jose" = [10.4, -64.8, "caribbean_se", "caribbean_s"]
+"Covenas" = [9.6, -75.9, "caribbean_sw"]
+"Georgetown" = [7.0, -57.9, "guyana_off"]
+"Paramaribo" = [6.1, -55.2, "guyana_off", "amazon_off"]
+"Cayenne" = [5.0, -52.2, "amazon_off"]
+"Vila do Conde" = [0.2, -48.0, "amazon_off"]
+"Rio de Janeiro" = [-23.1, -43.1, "cabo_frio", "santos_off"]
+"Montevideo" = [-35.0, -56.0, "plate_off"]
+"Buenos Aires" = [-34.8, -57.5, "plate_off"]
+"Esmeraldas" = [1.1, -79.8, "ecuador_off", "panama_w"]
+"Callao" = [-12.1, -77.3, "peru_off"]
+"Arica" = [-18.5, -70.5, "chile_n", "peru_off"]
+"Antofagasta" = [-23.6, -70.6, "chile_n"]
+# Oceania
+"Dampier" = [-20.5, 116.7, "australia_nw"]
+"Darwin" = [-12.2, 130.6, "timor_sea"]
+"Fremantle" = [-32.0, 115.6, "perth_off"]
+"Geelong" = [-38.4, 144.7, "bass"]
+"Brisbane" = [-27.2, 153.4, "brisbane_off"]
+"Townsville" = [-19.1, 147.0, "coral_nw"]
+"Port Moresby" = [-9.6, 147.0, "torres_e", "coral_n"]
+"Noumea" = [-22.4, 166.4, "pacific_s_2", "coral_s"]
+"Marsden Point" = [-35.9, 174.7, "new_zealand_n"]
+"Suva" = [-18.3, 178.4, "pacific_s_2"]
+"Apra" = [13.4, 144.6, "guam"]
+"Majuro" = [7.1, 171.2, "pacific_mid"]
+
+[countries]
+# Asia
+IRQ = { name = "Iraq", coasts = ["Basra"] }
+KWT = { name = "Kuwait", coasts = ["Mina al Ahmadi"] }
+SAU = { name = "Saudi Arabia", coasts = ["Ras Tanura"] }  # its Red Sea port of Yanbu, fed by a pipeline, is not modelled
+BHR = { name = "Bahrain", coasts = ["Sitra"] }
+IRN = { name = "Iran", coasts = ["Kharg Island"] }
+QAT = { name = "Qatar", coasts = ["Ras Laffan"] }
+ARE = { name = "United Arab Emirates", coasts = ["Jebel Ali"] }  # Fujairah, outside Hormuz, is not modelled
+OMN = { name = "Oman", coasts = ["Sohar"] }
+YEM = { name = "Yemen", coasts = ["Aden"] }
+JOR = { name = "Jordan", coasts = ["Aqaba"] }
+ISR = { name = "Israel", coasts = ["Ashdod"] }
+PSE = { name = "Palestinian territories", coasts = ["Ashdod"], via = "Israel" }
+LBN = { name = "Lebanon", coasts = ["Beirut"] }
+SYR = { name = "Syria", coasts = ["Baniyas"] }
+CYP = { name = "Cyprus", coasts = ["Limassol"] }
+TUR = { name = "Türkiye", coasts = ["Aliaga"] }
+GEO = { name = "Georgia", coasts = ["Batumi"] }
+ARM = { name = "Armenia", coasts = ["Batumi"], via = "Georgia" }
+AZE = { name = "Azerbaijan", coasts = ["Ceyhan"], via = "Georgia and Türkiye" }  # the pipeline from Baku
+TKM = { name = "Turkmenistan", coasts = ["Batumi"], via = "the Caspian Sea, Azerbaijan and Georgia" }
+UZB = { name = "Uzbekistan", coasts = ["Batumi"], via = "the Caspian Sea and Georgia" }
+KAZ = { name = "Kazakhstan", coasts = ["Novorossiysk"], via = "Russia" }
+KGZ = { name = "Kyrgyzstan", coasts = ["Novorossiysk"], via = "Kazakhstan and Russia" }
+TJK = { name = "Tajikistan", coasts = ["Novorossiysk"], via = "Kazakhstan and Russia" }
+AFG = { name = "Afghanistan", coasts = ["Karachi"], via = "Pakistan" }
+MNG = { name = "Mongolia", coasts = ["Tianjin"], via = "China" }
+PAK = { name = "Pakistan", coasts = ["Karachi"] }
+IND = { name = "India", coasts = ["Sikka", "Paradip"] }
+NPL = { name = "Nepal", coasts = ["Paradip"], via = "India" }
+BTN = { name = "Bhutan", coasts = ["Paradip"], via = "India" }
+LKA = { name = "Sri Lanka", coasts = ["Colombo"] }
+MDV = { name = "Maldives", coasts = ["Male"] }
+BGD = { name = "Bangladesh", coasts = ["Chittagong"] }
+MMR = { name = "Myanmar", coasts = ["Yangon"] }
+THA = { name = "Thailand", coasts = ["Laem Chabang"] }
+KHM = { name = "Cambodia", coasts = ["Sihanoukville"] }
+LAO = { name = "Laos", coasts = ["Laem Chabang"], via = "Thailand" }
+VNM = { name = "Vietnam", coasts = ["Vung Tau", "Hai Phong"] }
+MYS = { name = "Malaysia", coasts = ["Port Klang"] }
+BRN = { name = "Brunei", coasts = ["Lumut"] }
+SGP = { name = "Singapore", coasts = ["Singapore"] }
+IDN = { name = "Indonesia", exports = ["Balikpapan"], imports = ["Jakarta", "Gresik"] }
+TLS = { name = "Timor-Leste", coasts = ["Dili"] }
+PHL = { name = "Philippines", coasts = ["Manila"] }
+TWN = { name = "Taiwan", coasts = ["Kaohsiung"] }
+HKG = { name = "Hong Kong", coasts = ["Hong Kong"] }
+MAC = { name = "Macao", coasts = ["Hong Kong"] }
+CHN = { name = "China", coasts = ["Ningbo"] }
+PRK = { name = "North Korea", coasts = ["Rajin"] }
+KOR = { name = "South Korea", coasts = ["Ulsan"] }
+JPN = { name = "Japan", coasts = ["Tokyo Bay"] }
+RUS = { name = "Russia", coasts = ["Primorsk", "Novorossiysk", "Kozmino"] }
+# Europe
+UKR = { name = "Ukraine", coasts = ["Odesa"] }
+MDA = { name = "Moldova", coasts = ["Constanta"], via = "Romania" }
+ROU = { name = "Romania", coasts = ["Constanta"] }
+BGR = { name = "Bulgaria", coasts = ["Burgas"] }
+GRC = { name = "Greece", coasts = ["Piraeus"] }
+MKD = { name = "North Macedonia", coasts = ["Thessaloniki"], via = "Greece" }
+SRB = { name = "Serbia", coasts = ["Bar"], via = "Montenegro" }
+ALB = { name = "Albania", coasts = ["Durres"] }
+MNE = { name = "Montenegro", coasts = ["Bar"] }
+BIH = { name = "Bosnia and Herzegovina", coasts = ["Rijeka"], via = "Croatia" }
+HRV = { name = "Croatia", coasts = ["Rijeka"] }
+SVN = { name = "Slovenia", coasts = ["Koper"] }
+HUN = { name = "Hungary", coasts = ["Koper"], via = "Slovenia" }
+AUT = { name = "Austria", coasts = ["Koper"], via = "Slovenia" }
+SVK = { name = "Slovakia", coasts = ["Gdansk"], via = "Poland" }
+CZE = { name = "Czechia", coasts = ["Wilhelmshaven"], via = "Germany" }
+CHE = { name = "Switzerland", coasts = ["Rotterdam"], via = "the Rhine" }
+LIE = { name = "Liechtenstein", coasts = ["Rotterdam"], via = "the Rhine" }
+LUX = { name = "Luxembourg", coasts = ["Antwerp"], via = "Belgium" }
+MLT = { name = "Malta", coasts = ["Marsaxlokk"] }
+ITA = { name = "Italy", coasts = ["Augusta", "Genoa"] }
+SMR = { name = "San Marino", coasts = ["Koper"], via = "Italy" }
+FRA = { name = "France", coasts = ["Fos (Marseille)", "Le Havre"] }
+AND = { name = "Andorra", coasts = ["Barcelona"], via = "Spain" }
+ESP = { name = "Spain", coasts = ["Cartagena", "Huelva", "Bilbao"] }
+GIB = { name = "Gibraltar", coasts = ["Gibraltar"] }
+PRT = { name = "Portugal", coasts = ["Sines"] }
+BEL = { name = "Belgium", coasts = ["Antwerp"] }
+NLD = { name = "Netherlands", coasts = ["Rotterdam"] }
+DEU = { name = "Germany", coasts = ["Wilhelmshaven"] }
+GBR = { name = "United Kingdom", coasts = ["Immingham", "Southampton"] }
+IRL = { name = "Ireland", coasts = ["Cork"] }
+DNK = { name = "Denmark", coasts = ["Fredericia"] }
+FRO = { name = "Faroe Islands", coasts = ["Mongstad"] }
+SWE = { name = "Sweden", coasts = ["Gothenburg"] }
+NOR = { name = "Norway", coasts = ["Mongstad"] }
+FIN = { name = "Finland", coasts = ["Porvoo"] }
+EST = { name = "Estonia", coasts = ["Tallinn"] }
+LVA = { name = "Latvia", coasts = ["Riga"] }
+LTU = { name = "Lithuania", coasts = ["Klaipeda"] }
+BLR = { name = "Belarus", coasts = ["Primorsk"], via = "Russia" }  # Klaipeda until Lithuania stopped it in 2022
+POL = { name = "Poland", coasts = ["Gdansk"] }
+ISL = { name = "Iceland", coasts = ["Reykjavik"] }
+GRL = { name = "Greenland", coasts = ["Nuuk"] }
+# Africa
+MAR = { name = "Morocco", coasts = ["Jorf Lasfar"] }
+ESH = { name = "Western Sahara", coasts = ["Jorf Lasfar"] }
+DZA = { name = "Algeria", coasts = ["Arzew", "Skikda"] }
+TUN = { name = "Tunisia", coasts = ["Skhira"] }
+LBY = { name = "Libya", coasts = ["Marsa el Brega"] }
+EGY = { name = "Egypt", coasts = ["Alexandria", "Ain Sukhna"] }
+SDN = { name = "Sudan", coasts = ["Port Sudan"] }
+SSD = { name = "South Sudan", coasts = ["Port Sudan"], via = "Sudan" }
+ERI = { name = "Eritrea", coasts = ["Massawa"] }
+DJI = { name = "Djibouti", coasts = ["Djibouti"] }
+ETH = { name = "Ethiopia", coasts = ["Djibouti"], via = "Djibouti" }
+SOM = { name = "Somalia", coasts = ["Berbera"] }
+KEN = { name = "Kenya", coasts = ["Mombasa"] }
+UGA = { name = "Uganda", coasts = ["Mombasa"], via = "Kenya" }
+RWA = { name = "Rwanda", coasts = ["Dar es Salaam"], via = "Tanzania" }
+BDI = { name = "Burundi", coasts = ["Dar es Salaam"], via = "Tanzania" }
+TZA = { name = "Tanzania", coasts = ["Dar es Salaam"] }
+COD = { name = "Congo (DRC)", coasts = ["Dar es Salaam", "Durban"], via = "Zambia, Tanzania or South Africa" }
+ZMB = { name = "Zambia", coasts = ["Dar es Salaam", "Durban"], via = "Tanzania or South Africa" }
+MWI = { name = "Malawi", coasts = ["Nacala"], via = "Mozambique" }
+MOZ = { name = "Mozambique", coasts = ["Beira", "Maputo"] }
+ZWE = { name = "Zimbabwe", coasts = ["Beira", "Durban"], via = "Mozambique or South Africa" }
+BWA = { name = "Botswana", coasts = ["Walvis Bay", "Durban"], via = "Namibia or South Africa" }
+SWZ = { name = "Eswatini", coasts = ["Maputo"], via = "Mozambique" }
+LSO = { name = "Lesotho", coasts = ["Durban"], via = "South Africa" }
+ZAF = { name = "South Africa", coasts = ["Richards Bay", "Saldanha Bay"] }
+NAM = { name = "Namibia", coasts = ["Walvis Bay"] }
+AGO = { name = "Angola", coasts = ["Luanda"] }
+COG = { name = "Congo (Brazzaville)", coasts = ["Pointe-Noire"] }
+GAB = { name = "Gabon", coasts = ["Port-Gentil"] }
+STP = { name = "São Tomé and Príncipe", coasts = ["Sao Tome"] }
+GNQ = { name = "Equatorial Guinea", coasts = ["Malabo"] }
+CMR = { name = "Cameroon", coasts = ["Kribi"] }
+TCD = { name = "Chad", coasts = ["Kribi"], via = "Cameroon" }  # its oil comes by pipeline
+CAF = { name = "Central African Republic", coasts = ["Kribi"], via = "Cameroon" }
+NGA = { name = "Nigeria", coasts = ["Bonny"] }
+NER = { name = "Niger", coasts = ["Cotonou"], via = "Benin" }  # its oil comes by pipeline
+BEN = { name = "Benin", coasts = ["Cotonou"] }
+TGO = { name = "Togo", coasts = ["Lome"] }
+GHA = { name = "Ghana", coasts = ["Tema"] }
+BFA = { name = "Burkina Faso", coasts = ["Abidjan", "Tema"], via = "Côte d'Ivoire or Ghana" }
+CIV = { name = "Côte d'Ivoire", coasts = ["Abidjan"] }
+LBR = { name = "Liberia", coasts = ["Monrovia"] }
+SLE = { name = "Sierra Leone", coasts = ["Freetown"] }
+GIN = { name = "Guinea", coasts = ["Conakry"] }
+GNB = { name = "Guinea-Bissau", coasts = ["Bissau"] }
+GMB = { name = "Gambia", coasts = ["Banjul"] }
+SEN = { name = "Senegal", coasts = ["Dakar"] }
+MLI = { name = "Mali", coasts = ["Dakar", "Abidjan"], via = "Senegal or Côte d'Ivoire" }
+CPV = { name = "Cabo Verde", coasts = ["Praia"] }
+MRT = { name = "Mauritania", coasts = ["Nouakchott"] }
+MDG = { name = "Madagascar", coasts = ["Toamasina"] }
+MUS = { name = "Mauritius", coasts = ["Port Louis"] }
+SYC = { name = "Seychelles", coasts = ["Victoria"] }
+COM = { name = "Comoros", coasts = ["Moroni"] }
+# America
+CAN = { name = "Canada", exports = ["Vancouver", "Montreal"], imports = ["Vancouver", "Montreal"] }
+USA = { name = "United States", exports = ["Houston"], imports = ["Houston", "New York", "Los Angeles"] }
+BMU = { name = "Bermuda", coasts = ["Hamilton"] }
+MEX = { name = "Mexico", coasts = ["Coatzacoalcos", "Manzanillo"] }
+BLZ = { name = "Belize", coasts = ["Belize City"] }
+GTM = { name = "Guatemala", coasts = ["Puerto Barrios"] }
+HND = { name = "Honduras", coasts = ["Puerto Cortes"] }
+SLV = { name = "El Salvador", coasts = ["Acajutla"] }
+NIC = { name = "Nicaragua", coasts = ["Corinto"] }
+CRI = { name = "Costa Rica", coasts = ["Limon"] }
+PAN = { name = "Panama", coasts = ["Colon"] }
+CUB = { name = "Cuba", coasts = ["Havana"] }
+JAM = { name = "Jamaica", coasts = ["Kingston"] }
+HTI = { name = "Haiti", coasts = ["Port-au-Prince"] }
+DOM = { name = "Dominican Republic", coasts = ["Haina"] }
+PRI = { name = "Puerto Rico", coasts = ["San Juan"] }
+VIR = { name = "US Virgin Islands", coasts = ["San Juan"] }
+BHS = { name = "Bahamas", coasts = ["Freeport"] }
+TCA = { name = "Turks and Caicos Islands", coasts = ["Moa"] }
+CYM = { name = "Cayman Islands", coasts = ["Kingston"] }
+KNA = { name = "Saint Kitts and Nevis", coasts = ["Leeward Islands"] }
+ATG = { name = "Antigua and Barbuda", coasts = ["Leeward Islands"] }
+DMA = { name = "Dominica", coasts = ["Leeward Islands"] }
+AIA = { name = "Anguilla", coasts = ["Leeward Islands"] }
+MSR = { name = "Montserrat", coasts = ["Leeward Islands"] }
+VGB = { name = "British Virgin Islands", coasts = ["Leeward Islands"] }
+SXM = { name = "Sint Maarten", coasts = ["Leeward Islands"] }
+BLM = { name = "Saint Barthélemy", coasts = ["Leeward Islands"] }
+LCA = { name = "Saint Lucia", coasts = ["Windward Islands"] }
+VCT = { name = "Saint Vincent and the Grenadines", coasts = ["Windward Islands"] }
+GRD = { name = "Grenada", coasts = ["Windward Islands"] }
+BRB = { name = "Barbados", coasts = ["Windward Islands"] }
+TTO = { name = "Trinidad and Tobago", coasts = ["Point Fortin"] }
+ABW = { name = "Aruba", coasts = ["Willemstad"] }
+CUW = { name = "Curaçao", coasts = ["Willemstad"] }
+ANT = { name = "Netherlands Antilles", coasts = ["Willemstad"] }
+BES = { name = "Bonaire, Sint Eustatius and Saba", coasts = ["Willemstad"] }
+VEN = { name = "Venezuela", coasts = ["Jose"] }
+COL = { name = "Colombia", coasts = ["Covenas"] }
+GUY = { name = "Guyana", coasts = ["Georgetown"] }
+SUR = { name = "Suriname", coasts = ["Paramaribo"] }
+BRA = { name = "Brazil", coasts = ["Rio de Janeiro"] }
+PRY = { name = "Paraguay", coasts = ["Buenos Aires"], via = "the river Paraná" }
+URY = { name = "Uruguay", coasts = ["Montevideo"] }
+ARG = { name = "Argentina", coasts = ["Buenos Aires"] }
+BOL = { name = "Bolivia", coasts = ["Arica"], via = "Chile" }
+CHL = { name = "Chile", coasts = ["Antofagasta"] }
+PER = { name = "Peru", coasts = ["Callao"] }
+ECU = { name = "Ecuador", coasts = ["Esmeraldas"] }
+# Oceania
+AUS = { name = "Australia", exports = ["Dampier", "Brisbane"], imports = ["Brisbane", "Geelong", "Fremantle"] }
+NZL = { name = "New Zealand", coasts = ["Marsden Point"] }
+PNG = { name = "Papua New Guinea", coasts = ["Port Moresby"] }
+NCL = { name = "New Caledonia", coasts = ["Noumea"] }
+FJI = { name = "Fiji", coasts = ["Suva"] }
+GUM = { name = "Guam", coasts = ["Apra"] }
+MNP = { name = "Northern Mariana Islands", coasts = ["Apra"] }
+MHL = { name = "Marshall Islands", coasts = ["Majuro"] }
+
+[exports_of.crude_oil]
+COD = ["Banana"]
+CAN = ["Vancouver", "Whiffen Head"]
+AUS = ["Dampier"]
+TUR = ["Ceyhan"]
+
+[exports_of.refined_oil]
+USA = ["Houston", "Los Angeles"]
+IND = ["Sikka"]
+AUS = ["Brisbane", "Dampier"]
+
+[exports_of.lng]
+OMN = ["Sur"]
+RUS = ["Sabetta", "Prigorodnoye"]
+NOR = ["Hammerfest"]
+MYS = ["Bintulu"]
+AUS = ["Dampier"]
+YEM = ["Aden"]
+PNG = ["Port Moresby"]
+MOZ = ["Nacala"]
+EGY = ["Alexandria"]
+
+[exports_of.dap]
+AUS = ["Townsville"]
+SAU = ["Ras al-Khair"]
+USA = ["Tampa"]
+RUS = ["Primorsk"]
+
+[exports_of.urea]
+USA = ["New Orleans"]
+RUS = ["Primorsk"]
+
+[exports_of.potash]
+RUS = ["Primorsk"]
+JOR = ["Aqaba"]
+
+[exports_of.copper_ore]
+BRA = ["Vila do Conde"]
+IDN = ["Amamapare"]
+MEX = ["Guaymas"]
+USA = ["Los Angeles"]
+AUS = ["Townsville", "Geelong"]
+
+[exports_of.refined_copper]
+IDN = ["Gresik"]
+USA = ["Los Angeles", "New York"]
+MEX = ["Guaymas", "Coatzacoalcos"]
+AUS = ["Townsville", "Geelong"]
+
+[exports_of.cobalt]
+IDN = ["Morowali"]
+CUB = ["Moa"]
+USA = ["Los Angeles", "New York"]
+AUS = ["Fremantle"]
+RUS = ["Murmansk", "Primorsk", "Kozmino"]
+
+[exports_of.rare_earths]
+USA = ["Los Angeles"]
+AUS = ["Fremantle"]
+MYS = ["Kuantan"]
+VNM = ["Hai Phong"]
+
+[exports_of.lithium]
+USA = ["Los Angeles", "New York"]
+AUS = ["Fremantle"]
+
+# Very large crude carriers do not fit through the Panama Canal, nor loaded through Suez, so crude from the Atlantic for
+# Asia rounds the Cape. Crude from the Gulf for Europe is left on the Suez route: what is too much for the canal goes
+# through the pipeline beside it.
+[[avoid]]
+only = ["crude_oil"]
+chokepoints = ["Panama Canal"]
+
+[[avoid]]
+only = ["crude_oil"]
+chokepoints = ["Suez Canal"]
+from = ["USA", "CAN", "MEX", "COL", "VEN", "GUY", "SUR", "TTO", "BRA", "ARG", "NOR", "GBR", "NGA", "AGO", "GHA", "CIV", "GAB", "COG", "GNQ", "CMR", "TCD"]
+
+# The same from the Persian Gulf to the United States. Some goes over the Pacific to California and some round the Cape
+# to Texas; the model draws the shorter way, to California.
+[[avoid]]
+only = ["crude_oil"]
+chokepoints = ["Suez Canal"]
+from = ["SAU", "IRQ", "KWT", "ARE", "QAT", "BHR", "OMN", "IRN"]
+to = ["USA"]
+
+# Read from the top: the first block that fits counts. `between` means any two of these countries, both ways;
+# `from` and `to` mean one way. `only` limits a block to some commodities.
+
+[[overland]]
+from = ["CAN"]
+to = ["USA"]
+why = "mostly pipelines and rail"
+
+[[overland]]
+from = ["USA"]
+to = ["CAN"]
+why = "mostly pipelines and rail"
+
+[[overland]]
+from = ["MEX"]
+to = ["USA"]
+only = ["crude_oil"]
+partly = true
+why = "nearly all by tanker, a little by truck and pipeline"
+
+[[overland]]
+between = ["USA", "MEX"]
+partly = true
+why = "partly by rail, truck and pipeline"
+
+[[overland]]
+from = ["GTM", "BLZ"]
+to = ["MEX"]
+why = "neighbours, mostly by truck"
+
+[[overland]]
+from = ["MNG", "KAZ", "KGZ", "TJK", "UZB", "TKM", "AFG", "LAO", "MMR", "NPL", "BTN"]
+to = ["CHN"]
+why = "over land borders: pipelines, rail and trucks"
+
+[[overland]]
+from = ["HKG", "MAC"]
+to = ["CHN"]
+why = "neighbours, mostly by truck and barge"
+
+[[overland]]
+from = ["CHN"]
+to = ["HKG", "MAC"]
+why = "neighbours, mostly by truck and barge"
+
+[[overland]]
+from = ["RUS"]
+to = ["CHN"]
+only = ["crude_oil", "refined_oil", "potash", "urea", "dap", "copper_ore", "refined_copper", "cobalt", "rare_earths", "lithium"]  # LNG goes by ship
+partly = true
+why = "partly by pipeline and rail across the border"
+
+[[overland]]
+from = ["VNM", "PRK"]
+to = ["CHN"]
+partly = true
+why = "partly by rail and truck across the border"
+
+[[overland]]
+from = ["LAO", "KHM", "MMR"]
+to = ["THA"]
+why = "neighbours, mostly by truck"
+
+[[overland]]
+between = ["THA", "MYS", "SGP"]
+partly = true
+why = "partly by truck and pipeline between neighbours"
+
+[[overland]]
+from = ["NPL", "BTN"]
+to = ["IND"]
+why = "neighbours, by truck and rail"
+
+[[overland]]
+from = ["BGD", "PAK"]
+to = ["IND"]
+partly = true
+why = "partly over the land border"
+
+[[overland]]
+from = ["AFG", "TJK", "UZB", "TKM"]
+to = ["PAK"]
+why = "by truck through Afghanistan"
+
+[[overland]]
+from = ["IRN"]
+to = ["PAK"]
+partly = true
+why = "partly over the land border"
+
+[[overland]]
+from = ["RUS"]
+to = ["DEU", "POL", "CZE", "SVK", "HUN"]
+only = ["crude_oil"]
+partly = true
+why = "mostly by the Druzhba pipeline until it stopped in 2023, the rest by tanker"
+
+[[overland]]
+from = ["KAZ"]
+to = ["DEU"]
+partly = true
+why = "partly by the Druzhba pipeline since 2023"
+
+[[overland]]
+from = ["NOR"]
+to = ["GBR"]
+only = ["crude_oil"]
+partly = true
+why = "the Ekofisk field's oil comes by pipeline, the rest by tanker"
+
+[[overland]]
+between = ["DEU", "NLD", "BEL", "LUX", "FRA", "CHE", "LIE", "AUT", "CZE", "SVK", "POL", "HUN", "SVN", "DNK"]
+why = "neighbours on Europe's mainland: pipelines, rail, trucks and river barges"
+
+[[overland]]
+between = ["ITA", "FRA", "CHE", "LIE", "AUT", "SVN", "HRV", "DEU", "SMR", "HUN", "CZE", "SVK"]
+why = "neighbours on Europe's mainland: pipelines, rail and trucks"
+
+[[overland]]
+between = ["ESP", "PRT", "FRA", "AND"]
+partly = true
+why = "partly by pipeline, rail and truck between neighbours"
+
+[[overland]]
+from = ["SRB", "HUN", "CZE", "SVK", "AUT", "CHE", "LUX", "BIH", "MKD", "MDA", "BLR", "ROU", "POL"]
+to = ["DEU", "ITA", "FRA", "NLD", "BEL", "BGR", "ESP", "GBR"]
+why = "within Europe: pipelines, rail, trucks and river barges"
+
+[[overland]]
+between = ["BGR", "GRC", "ROU", "TUR", "SRB", "MKD"]
+partly = true
+why = "partly by truck and rail between neighbours"
+
+[[overland]]
+from = ["IRQ", "SYR", "ARM", "AZE", "TKM", "UZB", "IRN", "GEO", "KAZ"]
+to = ["TUR"]
+why = "mostly by pipeline, truck and rail over the eastern border"
+
+[[overland]]
+between = ["ARG", "BRA", "URY", "CHL"]
+partly = true
+why = "partly by truck between neighbours"
+
+[[overland]]
+from = ["BOL", "PRY"]
+to = ["ARG", "BRA"]
+why = "neighbours without a coast, by truck, pipeline and river"

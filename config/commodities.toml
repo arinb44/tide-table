@@ -1,0 +1,213 @@
+# The commodities to follow. This is the only place that says what each one is called at each source, in which
+# unit its price comes, and whose imports are asked for. To add one, add a block here: no code changes.
+#   id         ours; part of the metric names, such as imports_copper_ore_tonnes, and the job's name
+#   hs_codes   six-digit customs codes (Harmonized System) that are added together, for source comtrade
+#   importers  ISO3 codes of the countries whose customs figures are asked for. A new importer in an old block only
+#              gets recent years. For the rest run: pipeline ingest comtrade --start 2019-01-01
+#   prices     price series, the best one first. `entity` is the source's own name for the series.
+#              The unit in `metric` was checked against a second source, because labels can be wrong.
+#
+# How the importers were chosen: by the value of their imports in 2024, largest first, among countries with
+# usable weights (UN Comtrade, read on 29 December 2026). "Cover" below is their share of all reported imports by value.
+# A large importer whose weights are missing or plainly wrong is left out, and named in the block.
+# TWN is what the UN calls "Other Asia, not elsewhere specified".
+
+[[commodity]]
+id = "crude_oil"
+name = "Crude oil"
+group = "oil"
+hs_codes = ["270900"]
+importers = ["CHN", "USA", "IND", "KOR", "JPN", "NLD", "DEU", "ESP", "ITA", "GBR", "FRA"]
+# cover 77%; Thailand is left out, its weights are several times too high
+
+# Dollars per barrel: November 2026 averages 94.83 here, 95.3 in the World Bank's Pink Sheet.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "BZ=F"
+metric = "futures_close_usd_per_barrel"
+name = "Brent crude oil, next contract"
+
+# Dollars per barrel: November 2026 averages 86.62 here, 86.9 in the Pink Sheet.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "CL=F"
+metric = "futures_close_usd_per_barrel"
+name = "US crude oil (WTI), next contract"
+
+[[commodity]]
+id = "refined_oil"
+name = "Refined oil products"
+group = "oil"
+hs_codes = ["271012", "271019"]  # light oils such as petrol, and the others such as diesel, jet and fuel oil
+# Cover 49%: this trade is spread over the whole world. Mexico gives almost no weights.
+importers = ["USA", "SGP", "FRA", "AUS", "NLD", "CHN", "DEU", "GBR", "MYS", "KOR", "IDN", "TUR", "JPN"]
+
+# Dollars per gallon: the unit of this contract in NYMEX's rules (42,000 gallons). June 2024: 2.45, or 103 a barrel.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "HO=F"
+metric = "futures_close_usd_per_gallon"
+name = "US diesel (heating oil), next contract"
+
+[[commodity]]
+id = "lng"
+name = "Liquefied natural gas (LNG)"
+group = "lng"
+hs_codes = ["271111"]
+importers = ["CHN", "JPN", "KOR", "IND", "TWN", "FRA", "NLD", "THA", "ESP", "ITA"]
+# cover 82%; the UK is left out, it gives weights for a third only
+
+# Dollars per million Btu: November 2026 is 29.16 here; Global LNG Hub gives 29.30 for the JKM price in Asia.
+# The IMF describes it as Indonesian LNG in Japan, but it follows the spot price: the Pink Sheet's price of LNG under
+# long contracts in Japan was 16.66.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PNGASJP"
+metric = "price_month_usd_per_mmbtu"
+name = "LNG in Asia, spot"
+
+# Dollars per million Btu: November 2026 is 28.43 here, 28.37 in the Pink Sheet.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PNGASEU"
+metric = "price_month_usd_per_mmbtu"
+name = "Natural gas in Europe (TTF)"
+
+# Dollars per million Btu: September 2026 averages 2.95 here and in the Pink Sheet. Gas in a US pipeline, not LNG.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "NG=F"
+metric = "futures_close_usd_per_mmbtu"
+name = "US natural gas (Henry Hub), next contract"
+
+[[commodity]]
+id = "urea"
+name = "Urea (nitrogen fertilizer)"
+group = "fertilizer"
+hs_codes = ["310210"]
+importers = ["BRA", "IND", "USA", "AUS", "THA", "TUR", "FRA", "MEX", "ARG", "PHL"]  # cover 60%
+
+# Dollars per tonne, as the sheet says: 414 in November 2026. The IMF's PUREA is another market, New Orleans, and in
+# dollars per short ton (246), so it is not used.
+[[commodity.prices]]
+source = "world_bank_prices"
+entity = "Urea"
+metric = "price_month_usd_per_tonne"
+name = "Urea, Middle East"
+
+[[commodity]]
+id = "dap"
+name = "DAP (phosphate fertilizer)"
+group = "fertilizer"
+hs_codes = ["310530"]
+importers = ["IND", "USA", "PAK", "MEX", "TUR", "JPN", "FRA", "IDN"]  # cover 64%
+
+# Dollars per tonne: August 2026 is 872 here, or 791 per short ton, when barges at New Orleans were at 790 to 795 per
+# short ton. The Pink Sheet is not used: it says "per tonne", but its 794 is the price per short ton.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PDAP"
+metric = "price_month_usd_per_tonne"
+name = "DAP, US Gulf"
+
+[[commodity]]
+id = "potash"
+name = "Potash (potassium chloride)"
+group = "fertilizer"
+hs_codes = ["310420"]
+importers = ["BRA", "CHN", "USA", "IND", "IDN", "MYS", "BEL", "THA"]  # cover 80%
+
+# Dollars per tonne: November 2026 is 354 here (Brazil) and 412 in the IMF's PPOTASH, also per tonne (Vancouver).
+[[commodity.prices]]
+source = "world_bank_prices"
+entity = "Potassium chloride"
+metric = "price_month_usd_per_tonne"
+name = "Potash, delivered to Brazil"
+
+[[commodity]]
+id = "copper_ore"
+name = "Copper ore and concentrate"
+group = "copper"
+hs_codes = ["260300"]
+importers = ["CHN", "JPN", "KOR", "IND", "ESP", "BGR", "DEU"]  # cover 91%
+
+# Ore has no public price of its own; it is sold at the metal's price minus a fee.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "HG=F"
+metric = "futures_close_usd_per_pound"
+name = "Copper in New York, next contract"
+
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PCOPP"
+metric = "price_month_usd_per_tonne"
+name = "Copper in London"
+
+[[commodity]]
+id = "refined_copper"
+name = "Refined copper"
+group = "copper"
+hs_codes = ["740311"]  # cathodes, nearly all of the trade in refined copper
+importers = ["CHN", "USA", "ITA", "TWN", "DEU", "TUR", "THA", "IND", "KOR", "BRA", "MYS"]  # cover 85%
+
+# Dollars per pound: November 2026 averages 5.95 here, or 13,108 a tonne, and the IMF's price per tonne is 13,109.
+[[commodity.prices]]
+source = "yahoo_futures"
+entity = "HG=F"
+metric = "futures_close_usd_per_pound"
+name = "Copper in New York, next contract"
+
+# Dollars per tonne: November 2026 is 13,109 here and in the Pink Sheet.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PCOPP"
+metric = "price_month_usd_per_tonne"
+name = "Copper in London"
+
+[[commodity]]
+id = "cobalt"
+name = "Cobalt"
+group = "cobalt"
+# Metal, and the half-made hydroxide that Congo ships. Tonnes are the weight of the goods: most of the hydroxide is not
+# cobalt. Ore (2605) is hardly traded any more.
+hs_codes = ["810520"]
+importers = ["CHN", "USA", "JPN", "TWN", "BEL", "GBR", "KOR"]  # cover 89%
+
+# Dollars per tonne, although the IMF's label says per pound: November 2026 is 35,703 here, and the London futures
+# contract for that month stood at 35,948 dollars per tonne.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PCOBA"
+metric = "price_month_usd_per_tonne"
+name = "Cobalt metal in London"
+
+[[commodity]]
+id = "rare_earths"
+name = "Rare earths"
+group = "rare_earths"
+hs_codes = ["280530", "284610", "284690"]  # metals, cerium compounds, other compounds. Ore shares a code with other minerals
+importers = ["CHN", "JPN", "USA", "MYS", "KOR", "DEU"]  # cover 85%
+
+# Dollars per tonne of carbonate, although the IMF gives no unit: 8,739 in November 2026. Shanghai Metals Market gave
+# 59,300 to 59,500 yuan per tonne on 26 November, the same at 6.8 yuan per dollar.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PREODOM"
+metric = "price_month_usd_per_tonne"
+name = "Rare earth carbonate in China"
+
+[[commodity]]
+id = "lithium"
+name = "Lithium"
+group = "lithium"
+hs_codes = ["282520", "283691"]  # hydroxide and carbonate. Ore from Australia shares a code with other minerals
+importers = ["CHN", "KOR", "JPN", "USA", "NLD"]  # cover 94%
+
+# Dollars per tonne of lithium metal, although the IMF gives no unit: 443,656 in June 2022, when Shanghai Metals Market
+# gave 2.97 million yuan per tonne (9 June), the same at 6.7 yuan per dollar. One tonne of carbonate costs far less.
+[[commodity.prices]]
+source = "imf_prices"
+entity = "PLITH"
+metric = "price_month_usd_per_tonne"
+name = "Lithium metal, battery grade"

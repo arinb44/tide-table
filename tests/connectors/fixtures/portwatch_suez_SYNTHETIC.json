@@ -1,0 +1,85 @@
+{
+ "objectIdFieldName": "ObjectId",
+ "uniqueIdField": {
+  "name": "ObjectId",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "features": [
+  {
+   "attributes": {
+    "date": "2019-01-01",
+    "year": 2019,
+    "month": 1,
+    "day": 1,
+    "portid": "chokepoint1",
+    "portname": "Suez Canal",
+    "n_container": 22,
+    "n_dry_bulk": 22,
+    "n_general_cargo": 26,
+    "n_roro": 8,
+    "n_tanker": 12,
+    "n_cargo": 78,
+    "n_total": 90,
+    "capacity_container": 195826,
+    "capacity_dry_bulk": 692926,
+    "capacity_general_cargo": 496403,
+    "capacity_roro": 198738,
+    "capacity_tanker": 713493,
+    "capacity_cargo": 1583893,
+    "capacity": 2297386,
+    "ObjectId": 1
+   }
+  },
+  {
+   "attributes": {
+    "date": "2019-01-02",
+    "year": 2019,
+    "month": 1,
+    "day": 2,
+    "portid": "chokepoint1",
+    "portname": "Suez Canal",
+    "n_container": 29,
+    "n_dry_bulk": 21,
+    "n_general_cargo": 19,
+    "n_roro": 4,
+    "n_tanker": 23,
+    "n_cargo": 73,
+    "n_total": 96,
+    "capacity_container": 32092,
+    "capacity_dry_bulk": 549589,
+    "capacity_general_cargo": 515329,
+    "capacity_roro": 186690,
+    "capacity_tanker": 601313,
+    "capacity_cargo": 1283700,
+    "capacity": 1885013,
+    "ObjectId": 2
+   }
+  },
+  {
+   "attributes": {
+    "date": "2019-01-03",
+    "year": 2019,
+    "month": 1,
+    "day": 3,
+    "portid": "chokepoint1",
+    "portname": "Suez Canal",
+    "n_container": 2,
+    "n_dry_bulk": 22,
+    "n_general_cargo": 3,
+    "n_roro": 20,
+    "n_tanker": 12,
+    "n_cargo": 47,
+    "n_total": 59,
+    "capacity_container": 829181,
+    "capacity_dry_bulk": 745708,
+    "capacity_general_cargo": 483346,
+    "capacity_roro": 707320,
+    "capacity_tanker": 189285,
+    "capacity_cargo": 2765555,
+    "capacity": 2954840,
+    "ObjectId": 3
+   }
+  }
+ ]
+}

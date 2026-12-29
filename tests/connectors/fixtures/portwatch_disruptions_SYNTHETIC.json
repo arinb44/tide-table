@@ -1,0 +1,52 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "eventid": 1000552,
+    "eventtype": "TC",
+    "htmlname": "Made-up storm",
+    "alertlevel": "RED",
+    "fromdate": 1714521600000,
+    "todate": 1714953600000,
+    "editdate": 1725148800000,
+    "affectedports": "port137"
+   }
+  },
+  {
+   "attributes": {
+    "eventid": 1180592,
+    "eventtype": "EQ",
+    "htmlname": "Made-up earthquake",
+    "alertlevel": "RED",
+    "fromdate": 1719792000000,
+    "todate": 1719792000000,
+    "editdate": 1725148800000,
+    "affectedports": null
+   }
+  },
+  {
+   "attributes": {
+    "eventid": 1000000,
+    "eventtype": "OT",
+    "htmlname": "Made-up trade disruption",
+    "alertlevel": "RED",
+    "fromdate": 1704844800000,
+    "todate": null,
+    "editdate": 1725148800000,
+    "affectedports": "chokepoint4; chokepoint1; chokepoint7"
+   }
+  },
+  {
+   "attributes": {
+    "eventid": 1000001,
+    "eventtype": "OT",
+    "htmlname": "Made-up canal restriction",
+    "alertlevel": "RED",
+    "fromdate": 1706745600000,
+    "todate": 1722470400000,
+    "editdate": 1725148800000,
+    "affectedports": "chokepoint2"
+   }
+  }
+ ]
+}

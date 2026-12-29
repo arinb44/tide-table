@@ -1,0 +1,19 @@
+{"count": 17, "error": "", "data": [
+{"period": 2023, "reporterCode": 156, "reporterISO": "CHN", "firstReleased": "2024-06-15T12:00:00.5", "lastReleased": "2024-06-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 156, "reporterISO": "CHN", "firstReleased": "2025-06-15T12:00:00.5", "lastReleased": "2025-12-15T12:00:00.5"},
+{"period": 2025, "reporterCode": 156, "reporterISO": "CHN", "firstReleased": "2026-06-15T12:00:00.5", "lastReleased": "2026-06-15T12:00:00.5"},
+{"period": 2023, "reporterCode": 392, "reporterISO": "JPN", "firstReleased": "2024-02-15T12:00:00.5", "lastReleased": "2024-12-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 392, "reporterISO": "JPN", "firstReleased": "2025-02-15T12:00:00.5", "lastReleased": "2025-02-15T12:00:00.5"},
+{"period": 2025, "reporterCode": 392, "reporterISO": "JPN", "firstReleased": "2026-02-15T12:00:00.5", "lastReleased": "2026-12-15T12:00:00.5"},
+{"period": 2023, "reporterCode": 410, "reporterISO": "KOR", "firstReleased": "2024-04-15T12:00:00.5", "lastReleased": "2024-12-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 410, "reporterISO": "KOR", "firstReleased": "2025-04-15T12:00:00.5", "lastReleased": "2025-04-15T12:00:00.5"},
+{"period": 2025, "reporterCode": 410, "reporterISO": "KOR", "firstReleased": "2026-04-15T12:00:00.5", "lastReleased": "2026-04-15T12:00:00.5"},
+{"period": 2023, "reporterCode": 490, "reporterISO": "S19", "firstReleased": "2024-05-15T12:00:00.5", "lastReleased": "2024-05-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 490, "reporterISO": "S19", "firstReleased": "2025-05-15T12:00:00.5", "lastReleased": "2025-05-15T12:00:00.5"},
+{"period": 2023, "reporterCode": 528, "reporterISO": "NLD", "firstReleased": "2024-05-15T12:00:00.5", "lastReleased": "2024-12-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 528, "reporterISO": "NLD", "firstReleased": "2025-05-15T12:00:00.5", "lastReleased": "2025-12-15T12:00:00.5"},
+{"period": 2025, "reporterCode": 528, "reporterISO": "NLD", "firstReleased": "2026-05-15T12:00:00.5", "lastReleased": "2026-12-15T12:00:00.5"},
+{"period": 2023, "reporterCode": 842, "reporterISO": "USA", "firstReleased": "2024-05-15T12:00:00.5", "lastReleased": "2024-05-15T12:00:00.5"},
+{"period": 2024, "reporterCode": 842, "reporterISO": "USA", "firstReleased": "2025-05-15T12:00:00.5", "lastReleased": "2025-05-15T12:00:00.5"},
+{"period": 2025, "reporterCode": 842, "reporterISO": "USA", "firstReleased": "2026-05-15T12:00:00.5", "lastReleased": "2026-12-15T12:00:00.5"}
+]}

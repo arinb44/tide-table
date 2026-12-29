@@ -1,0 +1,23 @@
+# Start with: docker compose up -d --wait
+name: stock-pipeline
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${PGUSER:?copy .env.example to .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?copy .env.example to .env}
+      POSTGRES_DB: ${PGDATABASE:?copy .env.example to .env}
+    ports:
+      - "127.0.0.1:${PGPORT:?copy .env.example to .env}:5432" # this machine only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256mb # Docker's 64 MB default is too small for large parallel queries
+    healthcheck:
+      # Over TCP, because the image's first-run setup server answers only on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  pgdata:

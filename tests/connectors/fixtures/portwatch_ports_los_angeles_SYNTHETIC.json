@@ -1,0 +1,88 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "date": "2026-12-01",
+    "portid": "port664",
+    "portname": "Los Angeles-Long Beach",
+    "portcalls_container": 7,
+    "portcalls_dry_bulk": 7,
+    "portcalls_general_cargo": 5,
+    "portcalls_roro": 2,
+    "portcalls_tanker": 2,
+    "portcalls_cargo": 21,
+    "portcalls": 23,
+    "import_container": 182696,
+    "import_dry_bulk": 318588,
+    "import_general_cargo": 236058,
+    "import_roro": 205830,
+    "import_tanker": 273323,
+    "import_cargo": 943172,
+    "import": 1216495,
+    "export_container": 232324,
+    "export_dry_bulk": 36468,
+    "export_general_cargo": 291022,
+    "export_roro": 233476,
+    "export_tanker": 39316,
+    "export_cargo": 793290,
+    "export": 832606
+   }
+  },
+  {
+   "attributes": {
+    "date": "2026-12-02",
+    "portid": "port664",
+    "portname": "Los Angeles-Long Beach",
+    "portcalls_container": 4,
+    "portcalls_dry_bulk": 5,
+    "portcalls_general_cargo": 2,
+    "portcalls_roro": 7,
+    "portcalls_tanker": 6,
+    "portcalls_cargo": 18,
+    "portcalls": 24,
+    "import_container": 307168,
+    "import_dry_bulk": 262065,
+    "import_general_cargo": 349153,
+    "import_roro": 289235,
+    "import_tanker": 338914,
+    "import_cargo": 1207621,
+    "import": 1546535,
+    "export_container": 311917,
+    "export_dry_bulk": 156010,
+    "export_general_cargo": 77140,
+    "export_roro": 196986,
+    "export_tanker": 211179,
+    "export_cargo": 742053,
+    "export": 953232
+   }
+  },
+  {
+   "attributes": {
+    "date": "2026-12-03",
+    "portid": "port664",
+    "portname": "Los Angeles-Long Beach",
+    "portcalls_container": 4,
+    "portcalls_dry_bulk": 5,
+    "portcalls_general_cargo": 2,
+    "portcalls_roro": 5,
+    "portcalls_tanker": 3,
+    "portcalls_cargo": 16,
+    "portcalls": 19,
+    "import_container": 393620,
+    "import_dry_bulk": 359258,
+    "import_general_cargo": 113096,
+    "import_roro": 310662,
+    "import_tanker": 390332,
+    "import_cargo": 1176636,
+    "import": 1566968,
+    "export_container": 62926,
+    "export_dry_bulk": 1348,
+    "export_general_cargo": 86580,
+    "export_roro": 264475,
+    "export_tanker": 398916,
+    "export_cargo": 415329,
+    "export": 814245
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+.map { position: relative; color: var(--st-text-color); font-family: var(--st-font); }
+svg { display: block; width: 100%; background: var(--st-background-color); border: 1px solid var(--st-border-color); border-radius: 6px; cursor: grab; touch-action: pan-y; }
+svg.dragging { cursor: grabbing; }
+.land { fill: var(--land); stroke: var(--coast); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.routes { opacity: .75; }
+.route, .hit { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.route { stroke: var(--route); }
+.route.conflict { stroke: var(--conflict); stroke-dasharray: 5 7; stroke-linecap: butt; }
+.hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.hit:hover { stroke: var(--st-text-color); stroke-opacity: .25; }
+.place { cursor: pointer; outline: none; }
+.place circle, .place path { stroke: var(--st-background-color); stroke-width: 1.5; }
+.place:hover g > circle, .place:hover g > path, .place:focus-visible g > circle, .place:focus-visible g > path, .place.pinned g > circle, .place.pinned g > path { stroke: var(--st-text-color); stroke-width: 2.5; }
+.place .named { fill: none; stroke: var(--conflict); stroke-width: 2.5; }
+.container { fill: var(--container); } .tanker { fill: var(--tanker); } .dry_bulk { fill: var(--dry_bulk); } .other { fill: var(--other); }
+text { font: 600 11px var(--st-font); fill: var(--st-text-color); user-select: none; }
+.letter { font-size: 9px; font-weight: 700; fill: #111; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.badge { font-size: 15px; font-weight: 800; fill: var(--conflict); }
+.badge, .name text { paint-order: stroke; stroke: var(--st-background-color); stroke-width: 3px; stroke-linejoin: round; }
+.name { pointer-events: none; }
+.name .war { fill: var(--conflict); }
+.name .left { text-anchor: end; }
+.strike { fill: none; stroke: var(--conflict); stroke-width: 1.6; }
+.small { cursor: pointer; }
+.buttons { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; }
+button { min-width: 32px; height: 32px; padding: 0 8px; font: 600 15px var(--st-font); color: var(--st-text-color); background: var(--st-background-color); border: 1px solid var(--st-border-color); border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--st-text-color); }
+button:focus-visible, svg:focus-visible { outline: 2px solid var(--st-primary-color); outline-offset: 2px; }
+.card { position: absolute; z-index: 2; box-sizing: border-box; width: 300px; max-width: 100%; padding: 10px 12px; font-size: 13px; line-height: 1.4; background: var(--st-background-color); border: 1px solid var(--st-border-color); border-radius: 6px; box-shadow: 0 4px 16px rgb(0 0 0 / .25); overflow-wrap: anywhere; }
+.card[hidden] { display: none; }
+.card:not(.fixed) { pointer-events: none; }
+.card h3 { margin: 0; padding-right: 32px; font-size: 14px; font-weight: 700; }
+.card p { margin: 0 0 6px; }
+.card table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.card th { font-weight: 400; text-align: left; } .card td { font-weight: 600; text-align: right; }
+.card th, .card td { padding: 1px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
+.card a { color: var(--st-link-color); }
+.card button { position: absolute; top: 4px; right: 4px; border: 0; }
+.help, .key { margin: 6px 0 0; font-size: 13px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none; }
+.key li { display: flex; align-items: center; gap: 6px; }
+.key svg { width: 22px; height: 22px; flex: none; border: 0; background: none; cursor: default; overflow: visible; }
+@media (max-width: 640px) { .buttons { flex-direction: row; } .key { font-size: 12px; } }

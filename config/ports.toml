@@ -1,0 +1,366 @@
+# Ports whose daily activity is downloaded from IMF PortWatch. Chosen for the companies in
+# tickers.toml: the US gateways, the main export ports of the countries that supply them, and
+# the ports of the two shipping lines. Five more are there for the supply chain map. Never more than 45: the IMF asks for
+# permission before automated bulk downloads. All 45 have a row for every day since 2019.
+#   id       PortWatch's own port id, also the `entity` of source portwatch_ports
+#   name     PortWatch's name, spelled exactly the same: each answer is checked against it
+#   country  PortWatch's country name
+#   reason   why this port is followed
+
+# United States
+
+[[port]]
+id = "port664"
+name = "Los Angeles-Long Beach"
+country = "United States"
+reason = "Main US gateway for Asian goods; the end of Matson's and ZIM's fast China services."
+
+[[port]]
+id = "port839"
+name = "Oakland"
+country = "United States"
+reason = "Second California gateway; used by Matson."
+
+[[port]]
+id = "port1175"
+name = "Seattle"
+country = "United States"
+reason = "Pacific Northwest gateway, with Tacoma."
+
+[[port]]
+id = "port1248"
+name = "Tacoma"
+country = "United States"
+reason = "Pacific Northwest gateway; where Matson's Alaska ships sail from."
+
+[[port]]
+id = "port815"
+name = "New York-New Jersey"
+country = "United States"
+reason = "Largest East Coast gateway."
+
+[[port]]
+id = "port1170"
+name = "Savannah"
+country = "United States"
+reason = "Second East Coast gateway; used by Target and ZIM."
+
+[[port]]
+id = "port2066"
+name = "Port of Virginia"
+country = "United States"
+reason = "East Coast gateway used by Target and ZIM. PortWatch splits this harbour in two, see Norfolk."
+
+[[port]]
+id = "port826"
+name = "Norfolk"
+country = "United States"
+reason = "The other part of the Virginia harbour. Add both for the whole."
+
+[[port]]
+id = "port231"
+name = "Charleston"
+country = "United States"
+reason = "Feeds a Walmart import distribution centre; ZIM calls there."
+
+[[port]]
+id = "port754"
+name = "Mobile"
+country = "United States"
+reason = "Feeds a Walmart import distribution centre."
+
+[[port]]
+id = "port481"
+name = "Houston (US-TX)"
+country = "United States"
+reason = "Main Gulf Coast container gateway."
+
+[[port]]
+id = "port476"
+name = "Honolulu"
+country = "United States"
+reason = "Matson's Hawaii service."
+
+[[port]]
+id = "port48"
+name = "Anchorage"
+country = "United States"
+reason = "Matson's Alaska service."
+
+[[port]]
+id = "port2256"
+name = "Dutch Harbor"
+country = "United States"
+reason = "Matson's Alaska service; seafood exports to Asia."
+
+[[port]]
+id = "port61"
+name = "Apra Harbor"
+country = "Guam"
+reason = "Matson's Guam service, on the way to China."
+
+# China
+
+[[port]]
+id = "port1188"
+name = "Shanghai"
+country = "China"
+reason = "Largest container port in the world, with Yangshan."
+
+[[port]]
+id = "port2027"
+name = "Shanghai (Yangshan)"
+country = "China"
+reason = "Shanghai's deep-water terminals, a separate port in PortWatch. Add both for the whole."
+
+[[port]]
+id = "port824"
+name = "Ningbo"
+country = "China"
+reason = "Second main export port of central China; on Matson's and ZIM's fast services."
+
+[[port]]
+id = "port1414"
+name = "Yantian"
+country = "China"
+reason = "Shenzhen's main port for exports to the US, near the Guangdong factories."
+
+[[port]]
+id = "port1404"
+name = "Xiamen"
+country = "China"
+reason = "Main export port of Fujian, a shoe and clothing region."
+
+[[port]]
+id = "port1069"
+name = "Qingdao Port"
+country = "China"
+reason = "Main export port of Shandong; on ZIM's East Coast service."
+
+[[port]]
+id = "port425"
+name = "Guangzhou (Nansha)"
+country = "China"
+reason = "Export port of the western Pearl River Delta."
+
+[[port]]
+id = "port1297"
+name = "Tianjin Xin Gang"
+country = "China"
+reason = "Main export port of northern China."
+
+[[port]]
+id = "port474"
+name = "Hong Kong"
+country = "Hong Kong SAR"
+reason = "Transshipment hub for southern China."
+
+# Rest of Asia
+
+[[port]]
+id = "port2085"
+name = "Cat Lai (Saigon New Port)"
+country = "Vietnam"
+reason = "Largest container port of southern Vietnam, where many shoe factories are."
+
+[[port]]
+id = "port903"
+name = "Cai Mep"
+country = "Vietnam"
+reason = "Southern Vietnam's deep-water port, with direct ships to the US."
+
+[[port]]
+id = "port434"
+name = "Hai Phong"
+country = "Vietnam"
+reason = "Main container port of northern Vietnam."
+
+[[port]]
+id = "port514"
+name = "Tanjung Priok"
+country = "Indonesia"
+reason = "Jakarta's port, Indonesia's main container gateway."
+
+[[port]]
+id = "port960"
+name = "Port Klang"
+country = "Malaysia"
+reason = "Malaysia's main container gateway."
+
+[[port]]
+id = "port1197"
+name = "Laem Chabang"
+country = "Thailand"
+reason = "Thailand's main container gateway."
+
+[[port]]
+id = "port776"
+name = "Mumbai-Jawaharlal Nehru (Nhava Sheva)"
+country = "India"
+reason = "India's main container gateway for general goods."
+
+[[port]]
+id = "port1065"
+name = "Busan"
+country = "Korea"
+reason = "Korea's main port and the transshipment hub of northeast Asia; on ZIM's East Coast service."
+
+[[port]]
+id = "port541"
+name = "Kaohsiung"
+country = "Taiwan Province of China"
+reason = "Taiwan's main container port."
+
+[[port]]
+id = "port2040"
+name = "Naha"
+country = "Japan"
+reason = "Matson's Okinawa call, on the way to China."
+
+[[port]]
+id = "port1201"
+name = "Singapore"
+country = "Singapore"
+reason = "Hub between Asia, Europe and the US East Coast."
+
+# Elsewhere
+
+[[port]]
+id = "port435"
+name = "Haifa"
+country = "Israel"
+reason = "ZIM's home port."
+
+[[port]]
+id = "port572"
+name = "Kingston"
+country = "Jamaica"
+reason = "ZIM's Caribbean transshipment hub."
+
+[[port]]
+id = "port1114"
+name = "Rotterdam"
+country = "The Netherlands"
+reason = "Main gateway to Europe, where the consumer brands also sell."
+
+[[port]]
+id = "port1160"
+name = "Santos"
+country = "Brazil"
+reason = "Brazil's main container gateway; Whirlpool has factories in Brazil."
+
+[[port]]
+id = "port699"
+name = "Manzanillo"
+country = "Mexico"
+reason = "Mexico's main container port for Asian parts; Mattel, Crocs and Whirlpool make products in Mexico."
+
+# Commodity ports, for the supply chain map
+
+[[port]]
+id = "port1091"
+name = "Ras Tanura"
+country = "Saudi Arabia"
+reason = "Saudi Arabia's main oil export port, inside the Strait of Hormuz."
+
+[[port]]
+id = "port56"
+name = "Antofagasta"
+country = "Chile"
+reason = "Export port of Chile's copper region."
+
+[[port]]
+id = "port311"
+name = "Durban"
+country = "South Africa"
+reason = "One of the ways out for copper and cobalt from Congo and Zambia."
+
+[[port]]
+id = "port319"
+name = "Jorf Lasfar"
+country = "Morocco"
+reason = "Morocco's main port for phosphate fertilizer."
+
+[[port]]
+id = "port86"
+name = "La Habana"
+country = "Cuba"
+reason = "Havana, where the United States struck a naval shipyard on 28 December 2026."
+
+# Where to draw each place on the dashboard's map: [latitude, longitude].
+[coordinates]
+# Ports: from PortWatch.
+port56 = [-23.65, -70.40]
+port86 = [23.13, -82.33]
+port311 = [-29.88, 31.02]
+port319 = [33.11, -8.61]
+port1091 = [26.67, 50.12]
+port48 = [61.23, -149.87]
+port61 = [13.46, 144.68]
+port231 = [32.90, -79.92]
+port425 = [23.03, 113.48]
+port434 = [20.84, 106.75]
+port435 = [32.81, 35.04]
+port474 = [22.34, 114.10]
+port476 = [21.33, -157.90]
+port481 = [29.72, -95.14]
+port514 = [-6.10, 106.91]
+port541 = [22.56, 120.32]
+port572 = [17.98, -76.80]
+port664 = [33.76, -118.24]
+port699 = [19.06, -104.29]
+port754 = [30.67, -88.07]
+port776 = [18.92, 72.94]
+port815 = [40.63, -74.18]
+port824 = [29.92, 121.88]
+port826 = [36.85, -76.33]
+port839 = [37.81, -122.31]
+port903 = [10.57, 107.03]
+port960 = [2.97, 101.34]
+port1065 = [35.09, 128.94]
+port1069 = [36.03, 120.22]
+port1114 = [51.92, 4.22]
+port1160 = [-23.92, -46.34]
+port1170 = [32.10, -81.10]
+port1175 = [47.57, -122.35]
+port1188 = [31.19, 121.64]
+port1197 = [13.09, 100.90]
+port1201 = [1.27, 103.71]
+port1248 = [47.25, -122.39]
+port1297 = [38.94, 117.73]
+port1404 = [24.47, 118.02]
+port1414 = [22.58, 114.29]
+port2027 = [30.62, 122.07]
+port2040 = [26.23, 127.67]
+port2066 = [36.94, -76.32]
+port2085 = [10.77, 106.80]
+port2256 = [53.89, -166.52]
+# Chokepoints: a point placed by hand in the middle of each strait or canal, good enough for a world map.
+"Suez Canal" = [30.6, 32.3]
+"Panama Canal" = [9.1, -79.7]
+"Bosporus Strait" = [41.1, 29.1]
+"Bab el-Mandeb Strait" = [12.6, 43.3]
+"Malacca Strait" = [2.5, 101.3]
+"Strait of Hormuz" = [26.6, 56.4]
+"Cape of Good Hope" = [-35.0, 18.5]
+"Gibraltar Strait" = [35.95, -5.6]
+"Dover Strait" = [51.0, 1.4]
+"Oresund Strait" = [55.8, 12.7]
+"Taiwan Strait" = [24.5, 119.5]
+"Korea Strait" = [34.5, 129.0]
+"Tsugaru Strait" = [41.4, 140.5]
+"Luzon Strait" = [20.5, 121.5]
+"Lombok Strait" = [-8.7, 115.8]
+"Ombai Strait" = [-8.4, 125.0]
+"Bohai Strait" = [38.3, 120.9]
+"Torres Strait" = [-10.5, 142.2]
+"Sunda Strait" = [-5.95, 105.8]
+"Makassar Strait" = [-2.0, 118.0]
+"Magellan Strait" = [-53.5, -70.5]
+"Yucatan Channel" = [21.7, -85.8]
+"Windward Passage" = [20.0, -74.0]
+"Mona Passage" = [18.3, -67.8]
+"Balabac Strait" = [7.6, 117.0]
+"Bering Strait" = [65.8, -169.0]
+"Mindoro Strait" = [12.4, 120.7]
+"Kerch Strait" = [45.3, 36.6]
