@@ -160,7 +160,7 @@ Postgres must be running and the computer awake. On a Mac, keep the project outs
 macOS blocks scheduled jobs from reading those folders. To look at the page, run
 `python3 -m http.server --directory output/site 8600 --bind 127.0.0.1` and open http://localhost:8600.
 
-[demo/SETUP.md](demo/SETUP.md) explains how to run this on a computer that is always on, and publish the page each time.
+[demo/SETUP.md](demo/SETUP.md) explains how to host it on a computer that is always on, with Docker or with GitHub Pages.
 
 ## Add your own
 

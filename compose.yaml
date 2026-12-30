@@ -4,6 +4,7 @@ name: stock-pipeline
 services:
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${PGUSER:?copy .env.example to .env}
       POSTGRES_PASSWORD: ${PGPASSWORD:?copy .env.example to .env}
@@ -19,5 +20,43 @@ services:
       interval: 2s
       retries: 30
 
+  # The next two only start with: docker compose --profile site up -d --build --wait
+  refresh: # renews the demo page once a week
+    profiles: [site]
+    build: .
+    init: true # so that it stops at once when asked to
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      PGDATABASE: ${PGDATABASE}
+    volumes:
+      - site:/app/output
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web: # serves only the finished page; it cannot reach the database
+    profiles: [site]
+    image: caddy:2-alpine
+    command: caddy file-server --root /srv/site --listen :8080
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8600}:8080" # this machine only; a tunnel makes it public
+    volumes:
+      - type: volume
+        source: site
+        target: /srv
+        read_only: true
+        volume:
+          nocopy: true # or this image's folder makes the volume root's, and refresh may not write
+    networks: [web]
+
+networks:
+  web:
+
 volumes:
   pgdata:
+  site:
