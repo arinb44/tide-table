@@ -13,7 +13,7 @@ backtest before 2026. The 80% ranges held up on average. In 2026, a year kept as
 fixed, they contained 80%, 81% and 86% of outcomes at 5, 20 and 60 trading days. The 60-day figure rests on only four
 separate periods per stock, and one stock stayed inside its range just 43% of the time.
 
-- [Demo](https://arinb44.github.io/tide-table/): the ranges, their record and the supply chain map as a static page, frozen at the end of December 2026. Made by [demo/export.py](demo/export.py), without prices or exact tonnages
+- [Demo](https://arinb44.github.io/tide-table/): the ranges, their record and the supply chain map as a static page, a snapshot whose date it shows. Made by [demo/export.py](demo/export.py), without prices or exact tonnages
 - [Findings reports](docs/reports/): what the tests found, and what they could not have found
 - [System design course](docs/course/README.md): twelve lessons that build this system step by step, for beginners
 
@@ -145,6 +145,22 @@ those up, run `uv run pipeline ingest comtrade --start 2024-01-01` once a year, 
 
 The IMF announced that PortWatch updates pause from early 2027 while it changes its data provider. Jobs for
 `portwatch` and `portwatch_ports` will then fail with "no rows from ...". Everything already stored stays usable.
+
+### Build the demo page every week
+
+`demo/refresh.sh` fetches new data and builds the demo page in `output/site`. It publishes nothing unless you add `--publish`. A source that is down
+only gives a warning, and if the page cannot be built, the last good one stays. To run it every Wednesday at 10:00, after
+PortWatch's update on Tuesday, add this line with `crontab -e`, with your own path:
+
+```
+0 10 * * 3 /path/to/stock-pipeline/demo/refresh.sh >> /path/to/stock-pipeline/output/refresh.log 2>&1
+```
+
+Postgres must be running and the computer awake. On a Mac, keep the project outside Documents, Desktop and Downloads:
+macOS blocks scheduled jobs from reading those folders. To look at the page, run
+`python3 -m http.server --directory output/site 8600 --bind 127.0.0.1` and open http://localhost:8600.
+
+[demo/SETUP.md](demo/SETUP.md) explains how to run this on a computer that is always on, and publish the page each time.
 
 ## Add your own
 

@@ -1,15 +1,18 @@
-"""Writes the static page's data: the results behind the price matrix, and the supply chain map.
+"""Writes the static page and its data: the results behind the price matrix, and the supply chain map.
 
-    uv run python demo/export.py
+    uv run python demo/export.py output/site
+
+Without a folder it updates the data in demo/ itself. demo/refresh.sh runs it on a schedule.
 
 Only results of our own calculation leave the database: ranges in percent, hit rates and skill. No
 price and no daily return is written, because Yahoo's terms do not allow passing its data on. The map
 gets classes and rounded shares instead of tonnes, because the terms of the IMF and the UN limit it too.
-Reported strikes are left out: they are unconfirmed, and a frozen page cannot correct them.
+Reported strikes are left out: they are unconfirmed, and a snapshot cannot correct them.
 """
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -157,15 +160,24 @@ def card(row, commodity: str, year: int, passed: float) -> dict:
     }
 
 
-def write(name: str, data: dict) -> None:
-    (HERE / name).write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
-    print(f"{name}: {(HERE / name).stat().st_size / 1000:.0f} kB, as of {data['as_of']}")
+def write(folder: Path, name: str, data: dict) -> None:
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False, allow_nan=False)  # browsers cannot read NaN
+    (folder / name).write_text(text)
+    print(f"{name}: {(folder / name).stat().st_size / 1000:.0f} kB, as of {data['as_of']}")
 
 
 if __name__ == "__main__":
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
+    folder.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
         conn.read_only = True
-        write("data.json", export(forecast.price_matrix(conn)))
-        write("map.json", supply_chain(conn))
+        ranges = export(forecast.price_matrix(conn))
+        if any(cell["uses_model"] for cell in ranges["cells"]) or len(ranges["cells"]) != 51:
+            sys.exit("index.html says the model beat “no change” in none of 51 cells. That changed: correct the text and this check.")
+        write(folder, "data.json", ranges)
+        write(folder, "map.json", supply_chain(conn))
     for name in ("world_map.js", "world_map.css"):  # the dashboard's own, unchanged
-        shutil.copy(Path(world_map.__file__).with_name(name), HERE)
+        shutil.copy(Path(world_map.__file__).with_name(name), folder)
+    if folder != HERE:
+        for name in ("index.html", "demo.css", "demo.js"):
+            shutil.copy(HERE / name, folder)

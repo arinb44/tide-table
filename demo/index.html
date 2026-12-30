@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Tide Table: likely price ranges, and how good they were</title>
-  <meta name="description" content="A frozen snapshot of a stock research pipeline: likely price ranges for 13 stocks, with an honest backtest.">
+  <meta name="description" content="A snapshot of a stock research pipeline: likely price ranges for 13 stocks, with an honest backtest.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="demo.css">
   <script src="demo.js" defer></script>
@@ -15,7 +15,7 @@
   <header>
     <h1>Tide Table</h1>
     <p class="lede">How far could each stock move in 5, 20 and 60 trading days, how often were such ranges right, and where do the goods move?</p>
-    <p>This is a <strong>frozen snapshot</strong><span id="as-of"></span>. It does not update, and it is not advice to buy or sell. The full dashboard runs on live data on its author's computer.</p>
+    <p>This is a <strong>snapshot</strong><span id="as-of"></span>. It is not live, and it is not advice to buy or sell. The full dashboard runs on live data on its author's computer.</p>
     <p class="finding">The model never beat “no change” clearly enough to be trusted, in any of 51 cells. So each range is built around the last price, and says how far it could move, not which way.</p>
   </header>
   <main>
@@ -40,7 +40,7 @@
     </section>
     <section id="chain" aria-labelledby="chain-title">
       <h2 id="chain-title">Supply chain map</h2>
-      <p>Where key commodities move by sea, and where that is disrupted. A frozen snapshot, with ship data<span id="map-as-of"></span>.</p>
+      <p>Where key commodities move by sea, and where that is disrupted. A snapshot, with ship data<span id="map-as-of"></span>.</p>
       <p class="finding">Routes are modelled from yearly trade: the normal shortest way between main ports, not voyages that anyone observed. Hormuz, Suez and Bab el-Mandeb are disrupted, so many ships now go another way. Circles show cargo by type of ship, not by commodity.</p>
       <p><label for="commodity">Commodity</label> <select id="commodity"></select></p>
       <div id="map"></div>
