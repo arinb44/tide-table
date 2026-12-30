@@ -62,7 +62,7 @@ function record(cell) {
     ...(r ? [share(r.inside), signed(r.skill, 1), String(r.samples)] : ['–', '–', '–']).map((textContent) => make('td', { textContent })));
   $('record').replaceChildren(
     make('thead', {}, make('tr', {}, ...['Forecasts', 'Inside the range (goal 80%)', 'Skill', 'Separate samples'].map((textContent) => make('th', { scope: 'col', textContent })))),
-    make('tbody', {}, row('Before 2026', cell.before), row('2026, kept aside', cell.after)));
+    make('tbody', {}, row('Before 2026', cell.before), row('Since 2026, kept aside', cell.after)));
 }
 
 function show(data) {
