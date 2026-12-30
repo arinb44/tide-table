@@ -1,4 +1,4 @@
-// Draws the table and the record of one cell from data.json. Text is only ever set as text, never as HTML.
+// Draws the table and the record of one cell from data.json, and the map from map.json. Text is only ever set as text, never as HTML.
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const make = (tag, props = {}, ...children) => {
@@ -19,6 +19,7 @@ const signed = (x, digits = 0) => {
   return `${Number(n) === 0 ? '' : x < 0 ? '−' : '+'}${n}%`;
 };
 const steps = [0.1, 0.2, 0.4];
+const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function matrix(data, choose) {
   const days = [...new Set(data.cells.map((c) => c.days))];
@@ -77,8 +78,7 @@ function show(data) {
     chart(cell);
     record(cell);
   };
-  const day = new Date(`${data.as_of}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  $('as-of').textContent = ` from ${day}`;
+  $('as-of').textContent = ` from ${day(data.as_of)}`;
   matrix(data, choose);
   const first = data.cells.find((c) => c.name === 'AMZN' && c.days === 20) ?? data.cells[0];
   choose(first, first.button);
@@ -88,3 +88,35 @@ fetch('data.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).the
   $('problem').hidden = false;
   $('detail').hidden = true;
 });
+
+// The map is drawn by the dashboard's own files, unchanged: world_map.js moves the finished drawing from map.json.
+const COLORS = { container: '#338ced', tanker: '#e76624', dry_bulk: '#00a888', other: '#808080', conflict: '#eb6263', route: '#9887ef', land: '#333333', coast: '#5a5a5a' };
+
+function list(caption, rows) {
+  return make('table', {}, make('caption', { textContent: caption }),
+    make('tbody', {}, ...rows.map(([name, value]) => make('tr', {}, make('th', { scope: 'row', textContent: name }), make('td', { textContent: value })))));
+}
+
+function supplyChain(data, moveable) {
+  const host = $('map').attachShadow({ mode: 'open' }); // keeps the map's styles away from the page
+  host.append(make('link', { rel: 'stylesheet', href: 'world_map.css' }));
+  let stop;
+  const choose = () => {
+    const chosen = data.commodities[$('commodity').selectedIndex];
+    stop?.();
+    stop = moveable({ data: { svg: chosen.svg.replace('LAND', data.land), details: chosen.details, colors: COLORS }, parentElement: host });
+    host.querySelector('.key').lastElementChild.remove(); // reported strikes, which this page leaves out
+    $('flow-title').textContent = `${chosen.name}, ${chosen.year}`;
+    $('flow').textContent = `Of the imports followed, ${chosen.by_sea} have a sea route here, and ${chosen.in_conflict} are on a route that passes a named conflict. The lines drawn are ${chosen.drawn} of what goes by sea.`;
+    $('lists').replaceChildren(list('Main exporters', chosen.exporters), list('Main importers', chosen.importers), list('Straits passed, share of sea trade', chosen.straits));
+  };
+  $('commodity').append(...data.commodities.map(({ name }) => make('option', { textContent: name })));
+  $('commodity').addEventListener('change', choose);
+  $('map-as-of').textContent = ` up to ${day(data.as_of)}`;
+  $('conflicts').append(...data.conflicts.map(({ name, since, places, sources }) => make('li', {}, `${name}, since ${day(since)}: ${places.join(', ')} (`,
+    ...sources.flatMap((href, i) => [i ? ', ' : '', make('a', { href, textContent: `source ${i + 1}`, rel: 'noopener noreferrer' })]), ')')));
+  choose();
+}
+
+Promise.all([fetch('map.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))), import('./world_map.js')])
+  .then(([data, map]) => supplyChain(data, map.default)).catch(() => $('chain').replaceChildren(make('p', { textContent: 'The map could not be loaded. Please reload the page.' })));

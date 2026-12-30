@@ -14,7 +14,7 @@
 <body>
   <header>
     <h1>Tide Table</h1>
-    <p class="lede">How far could each stock move in 5, 20 and 60 trading days, and how often were such ranges right?</p>
+    <p class="lede">How far could each stock move in 5, 20 and 60 trading days, how often were such ranges right, and where do the goods move?</p>
     <p>This is a <strong>frozen snapshot</strong><span id="as-of"></span>. It does not update, and it is not advice to buy or sell. The full dashboard runs on live data on its author's computer.</p>
     <p class="finding">The model never beat “no change” clearly enough to be trusted, in any of 51 cells. So each range is built around the last price, and says how far it could move, not which way.</p>
   </header>
@@ -38,10 +38,23 @@
       <div class="scroll" role="region" aria-label="Backtest numbers" tabindex="0"><table id="record"></table></div>
       <p class="note">Skill compares the model with “no change”: 0% is no better, below 0% is worse. Separate samples do not overlap in time, so they are the real amount of evidence.</p>
     </section>
+    <section id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title">Supply chain map</h2>
+      <p>Where key commodities move by sea, and where that is disrupted. A frozen snapshot, with ship data<span id="map-as-of"></span>.</p>
+      <p class="finding">Routes are modelled from yearly trade: the normal shortest way between main ports, not voyages that anyone observed. Hormuz, Suez and Bab el-Mandeb are disrupted, so many ships now go another way. Circles show cargo by type of ship, not by commodity.</p>
+      <p><label for="commodity">Commodity</label> <select id="commodity"></select></p>
+      <div id="map"></div>
+      <p class="note">Sizes are classes and shares are rounded to the nearest 5%, because the sources limit passing on their exact figures.</p>
+      <h3 id="flow-title"></h3>
+      <p id="flow"></p>
+      <div class="lists" id="lists"></div>
+      <h3>Named conflicts on the map</h3>
+      <ul id="conflicts"></ul>
+    </section>
   </main>
   <footer>
     <p><a href="https://github.com/arinb44/tide-table">Code and method</a> · <a href="https://arin-barman.pages.dev/projects/stock-pipeline/">About this project</a></p>
-    <p class="note">Calculated from data by Yahoo Finance, IMF PortWatch (Kpler; UN Global Platform), IMF Primary Commodity Prices, the World Bank (CC BY 4.0), Wikimedia, the US Census Bureau and SEC EDGAR. No prices are published here, only results. The companies were chosen in 2026, so there is hindsight in the choice.</p>
+    <p class="note">Calculated from data by Yahoo Finance, IMF PortWatch (portwatch.imf.org; Kpler; UN Global Platform), UN Comtrade, the GDELT Project, IMF Primary Commodity Prices, the World Bank (CC BY 4.0), Wikimedia, the US Census Bureau and SEC EDGAR. Land: Natural Earth. No prices or exact tonnages are published here, only results. The companies were chosen in 2026, so there is hindsight in the choice.</p>
   </footer>
 </body>
 </html>
