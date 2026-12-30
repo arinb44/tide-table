@@ -13,7 +13,7 @@ backtest before 2026. The 80% ranges held up on average. In 2026, a year kept as
 fixed, they contained 80%, 81% and 86% of outcomes at 5, 20 and 60 trading days. The 60-day figure rests on only four
 separate periods per stock, and one stock stayed inside its range just 43% of the time.
 
-- [Demo](https://arinb44.github.io/tide-table/): the ranges and their record as a static page, frozen on 28 December 2026. Made by [demo/export.py](demo/export.py), without prices
+- [Demo](https://arinb44.github.io/tide-table/): the ranges, their record and the supply chain map as a static page, frozen at the end of December 2026. Made by [demo/export.py](demo/export.py), without prices or exact tonnages
 - [Findings reports](docs/reports/): what the tests found, and what they could not have found
 - [System design course](docs/course/README.md): twelve lessons that build this system step by step, for beginners
 
