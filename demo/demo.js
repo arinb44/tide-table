@@ -278,6 +278,11 @@ function supplyChain(data, moveable, { start }) {
     const signs = make('details', { open }, make('summary', { textContent: 'What the signs mean' }), key, map.querySelector('.help'));
     signs.addEventListener('toggle', () => { open = signs.open; });
     map.append(signs);
+    const reveal = ({ target, key: pressed }) => { // on a narrow screen the card opens below the map, perhaps out of sight
+      if (narrow.matches && (pressed ?? 'Enter') === 'Enter' && target.closest('.place, .hit')) map.querySelector('.card.fixed:not([hidden])')?.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    map.addEventListener('click', reveal);
+    map.addEventListener('keyup', reveal);
     if (kindle && !calm.matches) {
       for (const route of map.querySelectorAll('.route')) place(route, { at: (parseFloat(route.getAttribute('d').slice(1)) - WEST) / WIDE });
       map.classList.add('kindle');
