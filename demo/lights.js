@@ -1,25 +1,17 @@
 // Small lights that move over the map along the modelled routes, so that a reader sees which way the goods go.
-// The map file has no directions, but it lists the stretches in the order in which the largest flow on each one passes them.
 const SPEED = 5; // degrees a second
 
 const key = ([x, y]) => `${x} ${y}`;
 
-// The stretches as directed lanes. A stretch whose direction cannot be told from its neighbours is left out.
+// The stretches as directed lanes: `way` is 1 where the largest flow goes the way the line is drawn, else -1.
 export function lanes(stretches) {
-  const found = stretches.map(({ d, flow }) => {
+  return stretches.map(({ d, way }) => {
     const points = d.split(/[ML]/).filter(Boolean).map((pair) => pair.trim().split(/\s+/).map(Number));
-    return { points, flow, ends: [key(points[0]), key(points.at(-1))] };
-  });
-  const shared = (a, b) => (a && b && a.flow === b.flow ? a.ends.find((end) => b.ends.includes(end)) : undefined);
-  return found.flatMap((lane, i) => {
-    const to = shared(lane, found[i + 1]), from = shared(found[i - 1], lane);
-    if (to === undefined && from === undefined) return [];
-    const forward = to !== undefined ? lane.ends[1] === to : lane.ends[0] === from;
-    const points = forward ? lane.points : [...lane.points].reverse();
+    if (way < 0) points.reverse();
     const parts = []; // two parts where a stretch crosses the date line, else one
     for (let at = 0; at + 1 < points.length; at += 2) parts.push([points[at], points[at + 1]]);
     const lengths = parts.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
-    return [{ parts, lengths, length: lengths.reduce((sum, l) => sum + l, 0), from: key(points[0]), to: key(points.at(-1)) }];
+    return { parts, lengths, length: lengths.reduce((sum, l) => sum + l, 0), from: key(points[0]), to: key(points.at(-1)) };
   });
 }
 
