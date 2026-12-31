@@ -87,7 +87,7 @@ Body line height is 1.55, title line height 1.06. Weights are 400 for text, 600 
 
 On wide screens most sections have two columns: ranges 1.25 to 1, lamps 1.5 to 1, test 1 to 1.7. At 896 px and below they become one column.
 
-In the wide opening, title and introduction (up to 688 px wide) are on the left. The menu, the pause button and the line "A snapshot … Not live, and not advice" are on the right. The map fills the whole section. Its height is the larger of the screen height minus 72 px and 38.4% of the width plus 336 px, which leaves open sea for the text.
+In the wide opening, title and introduction (up to 688 px wide) are on the left. The menu, the pause button and the line "A snapshot … Not live, and not advice" are on the right. The map fills the whole section. Its height is the larger of the screen height minus 72 px and 38.4% of the width plus 336 px, which leaves open sea for the text. The zoom and reset buttons end 16 px above the bottom of the map or of the first screen, whichever comes first, but never start less than 320 px from the top.
 
 ### Map marks
 
@@ -178,7 +178,7 @@ The target is WCAG 2.2 level AA. These checks were made; they are not a full aud
 | Console errors, requests to other hosts | None at the four widths |
 | Snapshot line on the water behind it | 7.28:1 or more at the four widths |
 | Touch targets at 375 and 768 px | Every link, button, menu and summary is at least 44 by 44 px; map ports are smaller |
-| Map buttons at 1280 px | 36 by 36 px |
+| Map buttons on wide screens | 36 by 36 px; inside the first screen at five sizes from 897 by 900 to 1920 by 1080 px, including 1280 by 600 px |
 | Map ports at 375 px | About 13 to 40 px across; zooming spreads them apart |
 | Focus on a phone | All 17 cells of the shown time span stayed clear of the pinned beam |
 | Visible focus | 2 px outline on the controls checked with Tab; thicker rim on map places |
@@ -222,6 +222,7 @@ Without the two data files, the page and the font licence are about 142 KB. `map
 | A second, lighter alarm colour for text | On the lightest water the line colour reaches only 3.39:1, too little for small text |
 | Numbers of very low bars stand above the bar | Dark text would fall outside the bar |
 | Snapshot line moved below the controls, more sea above the coast | The line ran over the coast and was hard to read there |
+| Map buttons placed by the height of the screen as well as of the map | The reset button was partly below the first screen at 1280 by 800 px |
 | Map code of the dashboard left unchanged | One map serves both; `map_night.css` changes only its look |
 
 ## 9. Known issues and next steps
@@ -234,7 +235,6 @@ Without the two data files, the page and the font licence are about 142 KB. `map
 **Known issues**
 
 - An open map card covers most of a phone map: 52% to 80% of it at 375 by 812 px, depending on the place.
-- At 1280 by 800 px the button that shows the whole world is partly below the first screen.
 - The directions of the lights depend on the order in which `export.py` writes the route stretches. If that order changes, lights may go the wrong way without an error.
 - `coast.svg` is a static copy of the coastline. It must be replaced by hand if the map's coastline changes.
 - On the lightest water the coastline has only 2.14:1, and a conflict route 3.02:1, just above the 3:1 limit.
