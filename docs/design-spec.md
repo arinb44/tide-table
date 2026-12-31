@@ -106,7 +106,7 @@ In the wide opening, title and introduction (up to 688 px wide) are on the left;
 
 ### Harbour (map)
 
-The reader chooses one of 11 commodities; crude oil comes first. Routes appear from west to east, and small lights travel along them. "Pause lights" stops them and becomes "Move lights". The map can be dragged and zoomed. On a wide screen the card opens beside the place and always ends inside the window. At 896 px and below it is a full-width panel below the map, and the page scrolls just enough to show it.
+The reader chooses one of 11 commodities; crude oil comes first. Routes appear from west to east, and small lights travel along them. "Pause lights" stops them and becomes "Move lights". The map can be dragged and zoomed. On a wide screen the card opens beside the place and ends inside the window. At 896 px and below it is a full-width panel below the map, and the page scrolls just enough to show it.
 
 | State | Behaviour |
 |---|---|
@@ -140,8 +140,8 @@ The table has 51 buttons. All bars share one scale, and the last price is always
 | Selected | Cell filled with `--sodium`, dark text, `aria-pressed="true"` |
 | Phone | One time span at a time; the beam stays at the top; "See its record" jumps down |
 | Loading | No indicator; the headings show first |
-| Error | Lamps, ranges and test give way to one message; headline and map stay |
-| No JavaScript | Lamps, ranges and test are hidden |
+| Error | Lamps, ranges and test and their menu links give way to one message; headline and map stay |
+| No JavaScript | Lamps with their key, ranges, test and the two menu links are hidden |
 | Reduced motion | The new range appears at once |
 
 In the yearly bars a dashed line marks the 80% goal. Paler bars have fewer than 200 forecast days. The number of a bar below 25% stands above it; the lowest bar now is 43%, so this was checked with test values.
@@ -191,13 +191,13 @@ The target is WCAG 2.2 level AA. These checks are not a full audit.
 | Reduced motion | No running animation and no moving lights |
 | Percentages in the yearly bars | At least 4.5:1, also on the paler bars |
 
-Other support: a "Skip the map" link, labels that describe the charts in words, and live text for changes. On the map, the routes are one Tab stop and the places the next. Arrow keys go from one to the next; on a place, + and − zoom. Routes outside the view are skipped.
+Other support: a "Skip the map" link, labels that describe the charts in words, and live text for changes. On the map, the routes are one Tab stop and the places the next. Arrow keys go from one to the next; on a place, + and − zoom. The first Tab onto routes or places goes to one inside the view, and closing a card returns the focus to its place or route.
 
 | Width | Layout | Map at the start |
 |---|---|---|
 | Above 896 px | Two columns, legend open | Whole world |
 | 641 to 896 px | One column, legend closed, with a line that the lights are not real ships | 250 degrees wide |
-| Up to 640 px | Phone: one time span, pinned beam, "Code" as the only menu link | 130 degrees wide |
+| Up to 640 px | Phone: one time span, pinned beam, "Code" as the only menu link, legend as above | 130 degrees wide |
 
 The beam is not pinned on a phone screen up to 544 px high.
 
@@ -218,7 +218,7 @@ The beam is not pinned on a phone screen up to 544 px high.
 | `export.py` | Writes the snapshot, the directions of the lights and the shore, and copies the files |
 | `SETUP.md`, `refresh.sh`, `schedule.sh`, `publish.sh` | Hosting guide and scripts |
 
-Before compression, the page and the font licence are about 182 KB without the two data files. `map.json` is about 1.2 MB.
+Before compression, the page and the font licence are about 183 KB without the two data files. `map.json` is about 1.2 MB.
 
 ## 8. Decision log
 
@@ -242,3 +242,5 @@ Before compression, the page and the font licence are about 182 KB without the t
 - `export.py` was run once after the redesign, into a separate folder. It wrote every file the page needs; apart from newer results in `data.json`, they equal the files here. The weekly script around it was not run.
 - On the lightest water the coastline (3.04:1) and conflict routes (3.39:1) are only just above the 3:1 limit.
 - On a phone, ports around China overlap until the reader zooms in.
+- In low, wide windows an open card can cover part of the opening text or the menu until it is closed: at 1280 by 600 px, 41 of 71 cards cover the snapshot line; at 1280 by 800 px, 3 do; at 1440 by 900 px, none.
+- If the window is made shorter while a card is open, the card does not move until it is opened again.
