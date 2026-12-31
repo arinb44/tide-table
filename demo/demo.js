@@ -143,8 +143,8 @@ function beam(data, days) {
 
 function chart(cell) {
   const box = make('div', { className: 'years' }, ...cell.years.map(([year, inside, size]) => place(
-    make('div', { className: size < 200 ? 'year part' : 'year', title: `${year}: ${share(inside)} of ${size} days` },
-      make('span', { className: 'column' }, make('i'), make('b', { textContent: share(inside) })), make('span', { textContent: year })), { inside })));
+    make('div', { className: `year${size < 200 ? ' part' : ''}${inside < 0.25 ? ' low' : ''}`, title: `${year}: ${share(inside)} of ${size} days` },
+      make('span', { className: 'column' }, make('i'), make('b', { textContent: share(inside) })), make('span', { textContent: year })), { inside: inside ?? 0 })));
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', cell.years.map(([year, inside]) => `${year}: ${share(inside)}`).join(', '));
   $('chart').replaceChildren(box);
@@ -270,7 +270,7 @@ function supplyChain(data, moveable, { start }) {
     lights?.stop();
     host.mapView ??= view;
     const svg = chosen.svg.replace('LAND', data.land).replace(/viewBox="[^"]*"/, box)
-      .replace(/(class="route[^"]*" stroke-width=")([\d.]+)/g, (_, before, width) => before + Math.max(0.9, width * 0.42).toFixed(1)); // thinner, as a trail of light
+      .replace(/(class="route( conflict)?" stroke-width=")([\d.]+)/g, (_, before, conflict, width) => before + Math.max(conflict ? 2.2 : 0.9, width * 0.42).toFixed(1)); // thinner, as a trail of light, but a conflict stays easy to see
     stop = moveable({ data: { svg, details: chosen.details, colors: COLORS }, parentElement: host });
     const map = host.querySelector('.map'), key = map.querySelector('.key');
     key.lastElementChild.remove(); // reported strikes, which this page leaves out

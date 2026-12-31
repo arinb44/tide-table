@@ -26,7 +26,8 @@
   --ship-tanker: #dea0dc;
   --ship-bulk: #74d0b2;
   --ship-other: #b4bec0;
-  --alarm: #ff8778;        /* named conflicts only */
+  --alarm: #ff4770;        /* named conflicts only: their routes and rings */
+  --alarm-text: #ff93a8;   /* the same, light enough to read as text */
 
   --font: Overpass, "Helvetica Neue", Arial, sans-serif;
   --text-xs: .8125rem;
