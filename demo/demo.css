@@ -25,13 +25,13 @@ a:hover { color: var(--lamp); text-decoration-thickness: 2px; }
 .bar nav { display: flex; gap: var(--space-5); font-size: var(--text-m); }
 
 /* ---- The map, first ---- */
-.harbour { --map-h: max(100svh - 4.5rem, 38.4vw + 19.5rem); --degrees: 360; --west: -180; position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding-top: var(--bar); isolation: isolate; background: radial-gradient(75% 62% at 66% 66%, var(--sea-moon), var(--sea-lit) 55%, transparent), var(--sea); }
+.harbour { --map-h: max(100svh - 4.5rem, 38.4vw + 21rem); --degrees: 360; --west: -180; position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding-top: var(--bar); isolation: isolate; background: radial-gradient(75% 62% at 66% 66%, var(--sea-moon), var(--sea-lit) 55%, transparent), var(--sea); }
 .harbour h1 { grid-area: 1 / 1; max-width: 13em; padding-left: var(--gutter); font-size: var(--title-l); }
-.lede { grid-area: 2 / 1; margin: var(--space-4) 0 0 var(--gutter); max-width: 35rem; }
+.lede { grid-area: 2 / 1; margin: var(--space-4) 0 0 var(--gutter); max-width: 43rem; }
 .lede strong { color: var(--lamp); font-weight: var(--strong); }
-.stamp { margin-top: var(--space-2); color: var(--haze); font-size: var(--text-s); }
-.harbour h1, .lede { position: relative; z-index: 2; pointer-events: none; text-shadow: 0 0 var(--space-4) var(--sea), 0 0 var(--space-2) var(--sea); }
-.helm { grid-area: 1 / 2 / 3 / 3; z-index: 2; justify-self: end; align-self: start; display: grid; gap: var(--space-2); width: min(100%, 19rem); margin-right: var(--gutter); }
+.stamp { grid-area: 2 / 2; justify-self: end; align-self: start; width: min(100%, 19rem); margin: var(--space-4) var(--gutter) 0 0; color: var(--haze); font-size: var(--text-s); } /* below the controls, on open sea: on the left the coast runs behind it */
+.harbour h1, .lede, .stamp { position: relative; z-index: 2; pointer-events: none; text-shadow: 0 0 var(--space-4) var(--sea), 0 0 var(--space-2) var(--sea); }
+.helm { grid-area: 1 / 2; z-index: 2; justify-self: end; align-self: start; display: grid; gap: var(--space-2); width: min(100%, 19rem); margin-right: var(--gutter); }
 .helm label { font-size: var(--text-s); }
 select, .helm button { min-height: var(--touch); padding: var(--space-2) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sea); color: var(--moon); font: inherit; cursor: pointer; }
 select { width: 100%; padding-right: var(--space-7); font-weight: var(--strong); appearance: none; background: linear-gradient(45deg, transparent 50%, var(--sodium) 0) calc(100% - 1.375rem) 55% / .4375rem .4375rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--sodium) 0) calc(100% - .9375rem) 55% / .4375rem .4375rem no-repeat, var(--sea); }
@@ -183,13 +183,14 @@ footer a, .plain a { padding-block: var(--space-4); }
 /* ---- Narrow screens: the map closer in, words below it, one time span at a time ---- */
 @media (max-width: 56rem) {
   .harbour { --map-h: 30rem; --degrees: 250; --west: -80; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding-top: var(--bar-narrow); }
-  .harbour h1, .helm, .lede, #map, .plain { grid-area: auto; }
+  .harbour h1, .helm, .lede, .stamp, #map, .plain { grid-area: auto; }
   .harbour h1 { padding-right: var(--gutter); }
   .helm { justify-self: stretch; grid-template-columns: 1fr auto; width: auto; margin: var(--space-3) var(--gutter); gap: var(--space-1) var(--space-2); }
   .helm label { grid-column: 1 / -1; }
   #map { z-index: 1; order: 2; margin-top: 0; }
   .plain { order: 3; }
-  .lede { z-index: 0; order: 4; margin: var(--space-4) var(--gutter) var(--space-3); max-width: var(--measure); }
+  .lede, .stamp { z-index: 0; order: 4; margin: var(--space-4) var(--gutter) 0; max-width: var(--measure); }
+  .stamp { justify-self: start; width: auto; margin-block: var(--space-2) var(--space-3); }
   .cargo, .finding .wrap, .test .wrap { grid-template-columns: minmax(0, 1fr); }
   .cargo { padding-block: var(--space-6); }
   .ranges { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-5); }
