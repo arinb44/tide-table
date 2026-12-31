@@ -22,7 +22,7 @@ text { font-weight: 600; }
 
 .buttons { z-index: 1; top: auto; right: var(--gutter); bottom: auto; left: auto; }
 .map { --control: 2.25rem; }
-.buttons { top: calc(var(--map-h) - 3 * var(--control) - 2 * var(--space-1) - var(--space-4)); }
+.buttons { top: max(20rem, min(var(--map-h), 100svh) - 3 * var(--control) - 2 * var(--space-1) - var(--space-4)); } /* inside the first screen, but below the words on the right */
 button { min-width: var(--control); height: var(--control); border-color: var(--edge); border-radius: var(--radius); background: var(--sea); color: var(--moon); font-size: var(--text-m); }
 button:hover { border-color: var(--sodium); color: var(--sodium); }
 .card { padding: var(--space-3) var(--space-4); border-color: var(--edge); border-radius: var(--radius); background: var(--sea-lit); box-shadow: 0 var(--space-2) var(--space-6) var(--shadow); font-size: var(--text-s); line-height: 1.45; }
