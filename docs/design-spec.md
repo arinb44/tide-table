@@ -182,7 +182,7 @@ The target is WCAG 2.2 level AA. These checks are not a full audit.
 | Snapshot line on the water behind it | 7.28:1 or more at the four widths |
 | Touch targets at 375 and 768 px | Every link, button, menu and summary is at least 44 by 44 px; map ports are smaller |
 | Map buttons on wide screens | 36 by 36 px; inside the first screen at five sizes from 897 by 900 to 1920 by 1080 px, including 1280 by 600 px |
-| Map card at five sizes from 375 by 667 to 896 by 900 px | Never over the map; after Enter, wholly in view for every place shown at the start |
+| Map card at five sizes from 375 by 667 to 896 by 900 px | Never over the map; after Enter, wholly in view for every place shown at the start. After Enter or Space with crude oil, at 375 by 667 and 768 by 600 px, wholly in view for all 71 places |
 | Map ports at 375 px | About 13 to 40 px across |
 | Focus on a phone | All 17 cells shown stayed clear of the pinned beam |
 | Visible focus | 2 px outline on the controls checked with Tab; thicker rim on map places |
@@ -242,7 +242,7 @@ Before compression, the page and the font licence are about 143 KB without the t
 **Known issues**
 
 - On a wide screen the map card can end below the first screen: by up to 44 px at 1280 by 800 px, for 50 of the 70 crude oil places in view, and by up to 244 px at 1280 by 600 px.
-- At 896 px and below, the page does not scroll to the card after Space or on keyboard focus, so part of it can be out of sight.
+- At 896 px and below, the page does not scroll to a card that opens on keyboard focus alone, so part of it can be out of sight until Enter or Space is pressed.
 - There the card also pushes the rest of the page down, even on hover.
 - The lights take their direction from the order in which `export.py` writes the route stretches. If it changes, they may go the wrong way without an error.
 - `coast.svg` must be replaced by hand if the map's coastline changes.
@@ -254,6 +254,6 @@ Before compression, the page and the font licence are about 143 KB without the t
 
 1. Run `export.py` and compare the result with the current page.
 2. Test what is listed as not tested.
-3. Keep the map card inside the window on wide screens, and scroll to it after Space too.
+3. Keep the map card inside the window on wide screens.
 4. Store route directions in `map.json`, so the lights do not depend on order.
 5. Hide the lamp key and the two menu links when there is no JavaScript.
