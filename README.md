@@ -6,7 +6,9 @@ each stock and industry, and shows what it finds in a dashboard for your own ana
 
 It is a project for research and learning, not investment advice. Nothing in it says buy or sell.
 
-![The price matrix: stocks grouped by industry, each with a likely price range 5, 20 and 60 trading days ahead](docs/images/price-matrix.jpg)
+![The demo page: a night map with ports, straits, named conflicts and the modelled sea routes of crude oil](docs/images/supply-chain-map.jpg)
+
+![The demo page: likely moves of each stock and industry 5, 20 and 60 trading days ahead, in percent](docs/images/price-matrix.jpg)
 
 **What it found.** No forecast of a price's direction beat "no change" clearly enough to be trusted: 0 of 51 cells in the
 backtest before 2026. The 80% ranges held up on average. In 2026, a year kept aside and scored once after the method was
@@ -84,8 +86,6 @@ the price of the last year and how such ranges did in a backtest, which only use
 price is shown only where the model beat "no change" in that backtest. Elsewhere the centre of the range is the last price.
 Results from 1 January 2026 on are shown apart, because those days had no part in choosing the method. It is explained
 in [src/pipeline/analysis/forecast.py](src/pipeline/analysis/forecast.py).
-
-![The supply chain map: cargo at the followed ports and straits, and the likely sea routes of one commodity](docs/images/supply-chain-map.jpg)
 
 The page "Supply chain map" shows the cargo at every followed port and strait, the likely sea routes of one commodity at a
 time, its price, and the conflicts beside them. The cargo is by type of ship, because no free source was found that says which
