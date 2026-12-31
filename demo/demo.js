@@ -261,8 +261,8 @@ function list(caption, rows) {
 // The map gives its places to the keyboard. This does the same for the routes: one Tab stop, arrow keys, Enter for the card.
 function routeKeys(map, details) {
   const svg = map.querySelector('svg'), hits = [...map.querySelectorAll('.hit')];
-  const seen = (hit) => {
-    const a = hit.getBoundingClientRect(), b = svg.getBoundingClientRect(), x = a.x + a.width / 2, y = a.y + a.height / 2;
+  const seen = (mark) => {
+    const a = mark.getBoundingClientRect(), b = svg.getBoundingClientRect(), x = a.x + a.width / 2, y = a.y + a.height / 2;
     return x > b.left && x < b.right && y > b.top && y < b.bottom;
   };
   const go = (hit) => {
@@ -288,6 +288,24 @@ function routeKeys(map, details) {
       event.preventDefault();
     });
   });
+  const places = [...map.querySelectorAll('.place')];
+  let opener; // the route whose card is open
+  map.addEventListener('focusin', ({ target }) => { // the map's own first place may lie outside the view
+    if (!target.matches('.place')) return;
+    opener = null;
+    if (seen(target)) return;
+    const near = places.filter(seen).sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)[0];
+    if (!near) return;
+    target.tabIndex = -1;
+    near.tabIndex = 0;
+    near.focus({ preventScroll: true });
+  });
+  const back = () => { // from the close button, which is gone now
+    if (opener) opener.focus({ preventScroll: true });
+    else map.querySelector('.card').hidden = true; // the focus is on its place again, which would show the card once more
+  };
+  map.addEventListener('click', ({ target }) => { target.matches('[aria-label="Close"]') ? back() : (opener = target.closest('.hit')); });
+  map.addEventListener('keydown', ({ target, key }) => { if (key === 'Escape' && target.matches('[aria-label="Close"]')) back(); });
   map.querySelector('.help').append(' The routes come before the places and take the same arrows and Enter.');
 }
 
@@ -349,11 +367,9 @@ function supplyChain(data, moveable, { start }) {
   calm.addEventListener('change', steady);
 
   document.addEventListener('keydown', ({ key }) => { // the map hears Esc only from a place, not from a route or the page
-    const close = key === 'Escape' && host.querySelector('.card.fixed:not([hidden]) button');
-    if (!close) return;
-    const from = host.activeElement?.closest('.hit');
-    close.click();
-    from?.focus({ preventScroll: true });
+    if (key !== 'Escape') return;
+    host.querySelector('.card.fixed:not([hidden]) button')?.click();
+    host.querySelector('.card').hidden = true;
   });
 
   let wide = innerWidth;
