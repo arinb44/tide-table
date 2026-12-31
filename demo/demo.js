@@ -239,7 +239,7 @@ load('data.json').then(show).catch(() => {
 // ---- The map, drawn by the dashboard's own files, unchanged: world_map.js moves the finished drawing from map.json ----
 const css = getComputedStyle(document.documentElement);
 const color = (name) => css.getPropertyValue(`--${name}`).trim();
-const COLORS = Object.fromEntries(Object.entries({ container: 'ship-container', tanker: 'ship-tanker', dry_bulk: 'ship-bulk', other: 'ship-other', conflict: 'alarm', route: 'sodium', land: 'land', coast: 'coast' }).map(([key, name]) => [key, color(name)]));
+const COLORS = Object.fromEntries(Object.entries({ container: 'ship-container', tanker: 'ship-tanker', dry_bulk: 'ship-bulk', other: 'ship-other', conflict: 'alarm', route: 'sodium', land: 'land', coast: 'edge' }).map(([key, name]) => [key, color(name)]));
 const [WEST, WIDE, NORTH, SOUTH] = [-180, 360, -80, 58]; // the drawing's own field, in degrees, south is positive
 
 // The drawing gets a field with the shape of its place on the page, with more sea around it. A narrow screen starts closer in.
@@ -256,6 +256,39 @@ function list(caption, rows) {
   return make('table', {}, make('caption', { textContent: caption }),
     make('tbody', {}, ...rows.map(([name, value]) => place(make('tr', {}, make('th', { scope: 'row', textContent: name }),
       make('td', { textContent: value })), { share: value === 'nearly all' ? 1 : value.startsWith('under') ? 0.03 : Number(value.replace(/\D/g, '')) / 100 }))));
+}
+
+// The map gives its places to the keyboard. This does the same for the routes: one Tab stop, arrow keys, Enter for the card.
+function routeKeys(map, details) {
+  const svg = map.querySelector('svg'), hits = [...map.querySelectorAll('.hit')];
+  const seen = (hit) => {
+    const a = hit.getBoundingClientRect(), b = svg.getBoundingClientRect(), x = a.x + a.width / 2, y = a.y + a.height / 2;
+    return x > b.left && x < b.right && y > b.top && y < b.bottom;
+  };
+  const go = (hit) => {
+    for (const other of hits) other.tabIndex = other === hit ? 0 : -1;
+    hit.focus({ preventScroll: true });
+  };
+  hits.forEach((hit, i) => {
+    hit.setAttribute('role', 'button');
+    hit.setAttribute('aria-label', `Sea route, largest flow: ${details[hit.dataset.id].rows[0][0]}`);
+    hit.tabIndex = i ? -1 : 0;
+    hit.addEventListener('focus', () => { if (!seen(hit)) { const near = hits.find(seen); if (near) go(near); } });
+    hit.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (step) {
+        for (let k = 1; k < hits.length; k++) { // the next one inside the view
+          const next = hits[(i + step * k + hits.length * k) % hits.length];
+          if (seen(next)) { go(next); break; }
+        }
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        const box = hit.getBoundingClientRect();
+        hit.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }));
+      } else return;
+      event.preventDefault();
+    });
+  });
+  map.querySelector('.help').append(' The routes come before the places and take the same arrows and Enter.');
 }
 
 function supplyChain(data, moveable, { start }) {
@@ -275,19 +308,30 @@ function supplyChain(data, moveable, { start }) {
     const map = host.querySelector('.map'), key = map.querySelector('.key');
     key.lastElementChild.remove(); // reported strikes, which this page leaves out
     key.append(make('li', { className: 'moving' }, make('i'), make('span', { textContent: 'Moving light: the way the largest flow goes. Modelled, not a real ship' })));
-    const signs = make('details', { open }, make('summary', { textContent: 'What the signs mean' }), key, map.querySelector('.help'));
+    const signs = make('details', { open }, make('summary', {}, 'What the signs mean', make('small', { textContent: 'The moving lights are modelled, not real ships' })), key, map.querySelector('.help'));
     signs.addEventListener('toggle', () => { open = signs.open; });
     map.append(signs);
+    const card = map.querySelector('.card');
+    new MutationObserver(() => { // on a wide screen the card lies over the map: move it up until it ends inside the window
+      card.style.translate = '';
+      const { top, bottom } = card.getBoundingClientRect(), over = Math.min(bottom + 16 - innerHeight, top - 16);
+      if (!narrow.matches && over > 0) card.style.translate = `0 ${-over}px`;
+    }).observe(card, { childList: true });
     const reveal = ({ target, key: pressed }) => { // on a narrow screen the card opens below the map, perhaps out of sight
-      if (narrow.matches && [undefined, 'Enter', ' '].includes(pressed) && target.closest('.place, .hit')) map.querySelector('.card.fixed:not([hidden])')?.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+      if (narrow.matches && [undefined, 'Enter', ' '].includes(pressed) && target.closest('.place, .hit') && !card.hidden) card.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
     };
     map.addEventListener('click', reveal);
     map.addEventListener('keyup', reveal);
+    routeKeys(map, chosen.details);
+    const conflicts = new Map([...map.querySelectorAll('.routes .conflict')].map((route) => [route.getAttribute('d'), route.getAttribute('stroke-width')]));
+    for (const route of map.querySelectorAll('.routes .route:not(.conflict)')) { // where all of it is in conflict, only the dashes show
+      if (Number(conflicts.get(route.getAttribute('d'))) >= Number(route.getAttribute('stroke-width'))) route.remove();
+    }
     if (kindle && !calm.matches) {
       for (const route of map.querySelectorAll('.route')) place(route, { at: (parseFloat(route.getAttribute('d').slice(1)) - WEST) / WIDE });
       map.classList.add('kindle');
     }
-    lights = start(map.querySelector('svg'), [...map.querySelectorAll('.hit')].map((hit) => ({ d: hit.getAttribute('d'), flow: chosen.details[hit.dataset.id].rows[0][0] })), color('lamp'), moving);
+    lights = start(map.querySelector('svg'), [...map.querySelectorAll('.hit')].map((hit, i) => ({ d: hit.getAttribute('d'), way: chosen.ways[i] })), color('lamp'), moving);
     $('flow-title').textContent = `${chosen.name}, ${chosen.year}`;
     $('flow').textContent = `Of the imports followed, ${chosen.by_sea} have a sea route here, and ${chosen.in_conflict} are on a route that passes a named conflict. The lines drawn are ${chosen.drawn} of what goes by sea.`;
     $('lists').replaceChildren(list('Main exporters', chosen.exporters), list('Main importers', chosen.importers), list('Straits passed, share of sea trade', chosen.straits));
@@ -303,6 +347,14 @@ function supplyChain(data, moveable, { start }) {
     steady();
   });
   calm.addEventListener('change', steady);
+
+  document.addEventListener('keydown', ({ key }) => { // the map hears Esc only from a place, not from a route or the page
+    const close = key === 'Escape' && host.querySelector('.card.fixed:not([hidden]) button');
+    if (!close) return;
+    const from = host.activeElement?.closest('.hit');
+    close.click();
+    from?.focus({ preventScroll: true });
+  });
 
   let wide = innerWidth;
   addEventListener('resize', () => { // a phone's address bar changes only the height

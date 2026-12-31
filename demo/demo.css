@@ -178,7 +178,8 @@ footer a, .plain a { padding-block: var(--space-4); }
 /* ---- When results are missing ---- */
 .problem { padding-block: var(--space-6); }
 .failed.ranges, .failed.test, .failed .board, .failed .lamp-key { display: none; }
-@media (scripting: none) { .helm, .cargo, .board, .ranges, .test, .conflicts { display: none; } }
+@media (scripting: none) { .helm, .cargo, .board, .lamp-key, .ranges, .test, .conflicts, .bar a:is([href="#ranges"], [href="#test"]) { display: none; } }
+body:has(.failed) .bar a:is([href="#ranges"], [href="#test"]) { display: none; }
 
 /* ---- Narrow screens: the map closer in, words below it, one time span at a time ---- */
 @media (max-width: 56rem) {
