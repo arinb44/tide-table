@@ -3,58 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#07161d">
   <title>Tide Table: likely price ranges, and how good they were</title>
   <meta name="description" content="A snapshot of a stock research pipeline: likely price ranges for 13 stocks, with an honest backtest.">
   <link rel="icon" href="data:,">
+  <link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="demo.css">
   <script src="demo.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Tide Table</h1>
-    <p class="lede">How far could each stock move in 5, 20 and 60 trading days, how often were such ranges right, and where do the goods move?</p>
-    <p>This is a <strong>snapshot</strong><span id="as-of"></span>. It is not live, and it is not advice to buy or sell. The full dashboard runs on live data on its author's computer.</p>
-    <p class="finding">The model never beat “no change” clearly enough to be trusted, in any of 51 cells. So each range is built around the last price, and says how far it could move, not which way.</p>
+  <a class="skip" href="#finding">Skip the map</a>
+  <header class="bar">
+    <a class="brand" href="#top">Tide Table</a>
+    <nav aria-label="Sections">
+      <a href="#ranges">Ranges</a>
+      <a href="#test">Test</a>
+      <a href="#method">Method</a>
+      <a class="always" href="https://github.com/arinb44/tide-table">Code</a>
+    </nav>
   </header>
-  <main>
-    <noscript><p>This page needs JavaScript to draw its table. The results are also in the <a href="https://github.com/arinb44/tide-table">README of the project</a>.</p></noscript>
-    <p id="problem" role="alert" hidden>The results could not be loaded. Please reload the page.</p>
-    <section aria-labelledby="matrix-title">
-      <h2 id="matrix-title">Likely move from the last price</h2>
-      <p class="note">About 8 of 10 outcomes should fall inside a range. A brighter blue means a wider range, so less is known. Choose a cell for its record.</p>
-      <div class="scroll" role="region" aria-label="Table of ranges" tabindex="0"><table id="matrix"></table></div>
-      <ul class="legend" aria-label="Width of the range">
-        <li><i class="w0"></i>under 10 points</li><li><i class="w1"></i>10 to 20</li><li><i class="w2"></i>20 to 40</li><li><i class="w3"></i>40 or more</li>
-      </ul>
-    </section>
-    <section id="detail" aria-labelledby="detail-title" aria-live="polite">
-      <h2 id="detail-title"></h2>
-      <p id="summary"></p>
-      <h3>How often the outcome fell inside the range, by year of the forecast</h3>
-      <div id="chart"></div>
-      <p class="note" id="chart-note"></p>
-      <div class="scroll" role="region" aria-label="Backtest numbers" tabindex="0"><table id="record"></table></div>
-      <p class="note">Skill compares the model with “no change”: 0% is no better, below 0% is worse. Separate samples do not overlap in time, so they are the real amount of evidence.</p>
-    </section>
-    <section id="chain" aria-labelledby="chain-title">
-      <h2 id="chain-title">Supply chain map</h2>
-      <p>Where key commodities move by sea, and where that is disrupted. A snapshot, with ship data<span id="map-as-of"></span>.</p>
-      <p class="finding">Routes are modelled from yearly trade: the normal shortest way between main ports, not voyages that anyone observed. Hormuz, Suez and Bab el-Mandeb are disrupted, so many ships now go another way. Circles show cargo by type of ship, not by commodity.</p>
-      <p><label for="commodity">Commodity</label> <select id="commodity"></select></p>
+  <main id="top">
+    <section class="harbour" aria-labelledby="title">
+      <h1 id="title">How far prices could move, not which way</h1>
+      <div class="helm" id="helm">
+        <label for="commodity">Modelled sea routes of</label>
+        <select id="commodity" disabled><option>Loading the routes…</option></select>
+        <button type="button" id="lights" hidden>Pause lights</button>
+      </div>
       <div id="map"></div>
-      <p class="note">Sizes are classes and shares are rounded to the nearest 5%, because the sources limit passing on their exact figures.</p>
-      <h3 id="flow-title"></h3>
-      <p id="flow"></p>
-      <div class="lists" id="lists"></div>
-      <h3>Named conflicts on the map</h3>
+      <p id="map-problem" class="plain" role="alert" hidden>The map could not be loaded. Please reload the page.</p>
+      <div class="lede">
+        <p>Tide Table follows goods at sea and calculates likely price ranges for stocks. <strong>Its model never beat “no change” clearly enough to be trusted, in any of 51 cells.</strong></p>
+        <p class="stamp">A snapshot<span id="as-of"></span>. Not live, and not advice to buy or sell.</p>
+      </div>
+      <noscript><p class="plain">This page needs JavaScript to draw its map and tables. The results are also in the <a href="https://github.com/arinb44/tide-table">README of the project</a>.</p></noscript>
+    </section>
+
+    <section class="cargo wrap" id="chain" aria-labelledby="flow-title">
+      <div class="cargo-text">
+        <h2 id="flow-title">Sea routes</h2>
+        <p id="flow" aria-live="polite"></p>
+        <p class="note">Routes are modelled from yearly trade: the normal shortest way between main ports, not voyages that anyone observed. Hormuz, Suez and Bab el-Mandeb are disrupted, so many ships now go another way.</p>
+        <p class="note">Circles show cargo by type of ship, not by commodity, with ship data<span id="map-as-of"></span>. Sizes are classes and shares are rounded to the nearest 5%, because the sources limit passing on their exact figures.</p>
+      </div>
+      <div class="lists" id="lists" role="region" aria-label="Main countries and straits" tabindex="0"></div>
+    </section>
+
+    <section class="finding" id="finding" aria-labelledby="finding-title">
+      <div class="wrap">
+        <h2 id="finding-title">The model never beat “no change” clearly enough to be trusted, in any of 51 cells.</h2>
+        <div class="finding-text">
+          <p>“No change” is the simplest forecast: the price stays where it is. Each lamp is one test of the model against it. A lamp lights only where the model clearly did better.</p>
+          <p>So each range is built around the last price. It says how far the price could move, not which way.</p>
+        </div>
+        <div class="board" id="board" role="img"></div>
+        <p class="lamp-key"><span><i class="lamp lit"></i>clearly better than “no change”</span> <span><i class="lamp"></i>not clearly better</span></p>
+      </div>
+    </section>
+
+    <p class="wrap problem" id="problem" role="alert" hidden>The results could not be loaded. Please reload the page.</p>
+
+    <section class="ranges wrap" id="ranges" aria-labelledby="matrix-title">
+      <div class="intro">
+        <h2 id="matrix-title">Likely move from the last price</h2>
+        <p>About 8 of 10 outcomes should fall inside a range. The wider the light, the less is known. Choose a range to see its record.</p>
+      </div>
+      <div class="beam" id="beam-box">
+        <h3 id="detail-title"></h3>
+        <div id="beam"></div>
+        <fieldset class="choice" id="days"><legend>Trading days ahead</legend></fieldset>
+        <a class="to-record" href="#detail">See its record</a>
+      </div>
+      <table id="matrix"><caption>Price ranges by name and trading days ahead. 5 trading days are one week, 20 are about a month, 60 about three months.</caption></table>
+      <div id="detail" aria-labelledby="record-title" role="region">
+        <p id="summary" aria-live="polite"></p>
+        <h3 id="record-title">How often the outcome fell inside the range</h3>
+        <div id="chart"></div>
+        <table id="record"></table>
+        <p class="note" id="chart-note"></p>
+        <p class="note">Skill compares the model with “no change”: 0% is no better, below 0% is worse. Separate samples do not overlap in time, so they are the real amount of evidence.</p>
+      </div>
+    </section>
+
+    <section class="test" id="test" aria-labelledby="test-title">
+      <div class="wrap">
+        <div class="test-text">
+          <h2 id="test-title">How often the ranges were right</h2>
+          <p>Each light is one name. The further right, the more often the outcome fell inside its range. The goal is 80%.</p>
+          <fieldset class="choice" id="period"><legend>Forecasts made</legend></fieldset>
+          <p id="test-note" aria-live="polite"></p>
+          <p class="note">The companies were chosen in 2026, so there is hindsight in the choice.</p>
+        </div>
+        <div class="strips" id="strips" role="img"></div>
+      </div>
+    </section>
+
+    <section class="conflicts wrap" id="conflict-list" aria-labelledby="conflict-title">
+      <h2 id="conflict-title">Named conflicts on the map</h2>
       <ul id="conflicts"></ul>
+    </section>
+
+    <section class="method wrap" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How it was built</h2>
+      <ol>
+        <li><h3>Collect</h3><p>Ship traffic, page views, online sales, company filings, share prices and commodity trade, all from public sources.</p></li>
+        <li><h3>Store</h3><p>A Postgres database. Every value has two dates: the day it describes, and the first day the public could know it.</p></li>
+        <li><h3>Test</h3><p>The backtest only uses what was known on each past day. The year 2026 was kept aside until the method was fixed.</p></li>
+        <li><h3>Show</h3><p>A dashboard runs on its author’s computer. This page is a snapshot of its results.</p></li>
+      </ol>
+      <p>The program is plain Python and SQL and uses no AI models.</p>
+      <p class="links"><a href="https://github.com/arinb44/tide-table">Code and method</a> <a href="https://arin-barman.pages.dev/projects/stock-pipeline/">About this project</a></p>
     </section>
   </main>
   <footer>
-    <p><a href="https://github.com/arinb44/tide-table">Code and method</a> · <a href="https://arin-barman.pages.dev/projects/stock-pipeline/">About this project</a></p>
-    <p class="note">Calculated from data by Yahoo Finance, IMF PortWatch (portwatch.imf.org; Kpler; UN Global Platform), UN Comtrade, the GDELT Project, IMF Primary Commodity Prices, the World Bank (CC BY 4.0), Wikimedia, the US Census Bureau and SEC EDGAR. Land: Natural Earth. No prices or exact tonnages are published here, only results. The companies were chosen in 2026, so there is hindsight in the choice.</p>
+    <div class="wrap">
+      <p class="note">Calculated from data by Yahoo Finance, IMF PortWatch (portwatch.imf.org; Kpler; UN Global Platform), UN Comtrade, the GDELT Project, IMF Primary Commodity Prices, the World Bank (CC BY 4.0), Wikimedia, the US Census Bureau and SEC EDGAR. Land: Natural Earth. No prices or exact tonnages are published here, only results. Typeface: Overpass (<a href="overpass-OFL.txt">SIL Open Font License</a>).</p>
+    </div>
   </footer>
 </body>
 </html>

@@ -179,5 +179,5 @@ if __name__ == "__main__":
     for name in ("world_map.js", "world_map.css"):  # the dashboard's own, unchanged
         shutil.copy(Path(world_map.__file__).with_name(name), folder)
     if folder != HERE:
-        for name in ("index.html", "demo.css", "demo.js"):
+        for name in ("index.html", "demo.css", "demo.js", "tokens.css", "map_night.css", "lights.js", "coast.svg", "overpass.woff2", "overpass-OFL.txt"):
             shutil.copy(HERE / name, folder)
