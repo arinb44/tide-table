@@ -222,7 +222,7 @@ function show(data) {
     chart(cell);
     record(cell);
   };
-  $('as-of').textContent = ` from ${day(data.as_of)}`;
+  $('as-of').textContent = `Data up to ${day(data.as_of)}`;
   board(data, days);
   matrix(data, days, choose);
   strips(data, days);
