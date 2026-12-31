@@ -8,7 +8,7 @@ Tide Table follows goods at sea and calculates likely price ranges for stocks. T
 
 | | |
 |---|---|
-| Readers | Portfolio visitors, such as recruiters and engineers; curious people without a finance background |
+| Readers | Portfolio visitors; curious people without a finance background |
 | First job | Show in about a minute what was built and how honestly it was tested |
 | Second job | Let a reader explore price ranges and sea routes without finance terms |
 | Content | 13 stocks and 4 industries at 3 time spans (51 cells), 11 commodities, 5 named conflicts |
@@ -38,12 +38,12 @@ The water behind the map is a gradient; its lightest measured colour is `--sea-m
 | `--sea-lit` | `#0f2934` | Map cards, hover, gradient | Background |
 | `--sea-moon` | `#17404f` | Lightest water on the map | Background |
 | `--land` | `#050f14` | Land | 1.74 on `--sea-moon`; decorative |
-| `--coast` | `#4d7280` | Coastline, glass of a lamp | 3.72 on `--land`; 2.14 on `--sea-moon` |
+| `--coast` | `#4d7280` | Shine on an unlit lamp | Decorative |
 | `--line` | `#2a4450` | Quiet rules | 1.79 on `--sea`; decorative |
-| `--edge` | `#6d8a95` | Edges of controls and lamps | 5.01 on `--sea`; 5.31 on `--sea-deep` |
+| `--edge` | `#6d8a95` | Edges of controls and lamps, coastline | 5.01 on `--sea`; 5.31 on `--sea-deep`; 3.04 on `--sea-moon` |
 | `--moon` | `#edf1ec` | Main text | 16.11 on `--sea`; 17.07 on `--sea-deep`; 13.26 on `--sea-lit` |
 | `--haze` | `#a9bdc2` | Second text | 9.41 on `--sea`; 9.97 on `--sea-deep` |
-| `--sodium` | `#ffb65c` | Links, focus, routes, the choice | 10.60 on `--sea`; 5.67 as a route on `--sea-moon` |
+| `--sodium` | `#ffb65c` | Links, focus, routes, the choice | 10.60 on `--sea`; 6.43 on `--sea-moon` |
 | `--lamp` | `#ffe8c0` | Ranges, dots, moving lights | 15.38 on `--sea`; 16.29 on `--sea-deep` |
 | `--lamp-off` | `#16272e` | Glass of an unlit lamp | 1.27 on `--sea-deep`; the `--edge` rim carries the shape |
 | `--on-light` | `#14100a` | Text on lit surfaces | 10.92 on `--sodium`; 15.84 on `--lamp` |
@@ -51,10 +51,10 @@ The water behind the map is a gradient; its lightest measured colour is `--sea-m
 | `--ship-tanker` | `#dea0dc` | Tankers | 5.40 on `--sea-moon` |
 | `--ship-bulk` | `#74d0b2` | Dry bulk ships | 6.06 on `--sea-moon` |
 | `--ship-other` | `#b4bec0` | Other ships | 5.88 on `--sea-moon` |
-| `--alarm` | `#ff4770` | Conflict routes and rings | 5.60 on `--sea`; 3.02 as a route on `--sea-moon` |
+| `--alarm` | `#ff4770` | Conflict routes and rings | 5.60 on `--sea`; 3.39 on `--sea-moon` |
 | `--alarm-text` | `#ff93a8` | Conflict names and news signs | 9.21 on `--land`; 5.31 on `--sea-moon` |
 
-"As a route" includes the 92% opacity of the route layer, but not its glow. `--beam-near`, `--beam-mid`, `--beam-far`, `--glow` and `--shadow` are for light and shade only.
+`--beam-near`, `--beam-mid`, `--beam-far`, `--glow` and `--shadow` are for light and shade only.
 
 ### Typography
 
@@ -70,7 +70,7 @@ The typeface is Overpass, one variable font file (weights 300 to 800) under the 
 | `--text-s` | 15 px | Notes, tables, map cards |
 | `--text-xs` | 13 px | Company names |
 
-Body line height is 1.55, title line height 1.06. Weights are 400 for text, 600 for emphasis, 700 for titles and 800 for the news signs. Map labels are 11 px and the letters inside ports are 9 px.
+Body line height is 1.55, title line height 1.06. Weights are 400 for text, 600 for emphasis, 700 for titles, map letters and key numbers, and 800 for the news signs. Map labels are 11 px and the letters inside ports are 9 px.
 
 ### Spacing, grid and layout
 
@@ -97,7 +97,7 @@ In the wide opening, title and introduction (up to 688 px wide) are on the left;
 | Diamond | Strait or canal |
 | Colour and letter | Main type of ship: C container, T tanker, B dry bulk, G general cargo, V vehicles, ? unknown |
 | `--sodium` line | Modelled sea route; at least 0.9 px wide |
-| `--alarm` line | Route that passes a named conflict; solid, at least 2.2 px wide |
+| `--alarm` line | Route that passes a named conflict; dashed, at least 2.2 px wide. Where only part of the trade does, the `--sodium` line shows beside it |
 | `--alarm` ring | Named conflict at this place |
 | ! or !! | News reports of force, raised or high |
 | Small moving light | Direction of the largest flow; modelled |
@@ -106,13 +106,13 @@ In the wide opening, title and introduction (up to 688 px wide) are on the left;
 
 ### Harbour (map)
 
-The reader chooses one of 11 commodities; crude oil comes first. Routes appear from west to east, and small lights travel along them. "Pause lights" stops them and becomes "Move lights". The map can be dragged and zoomed. On a wide screen the card opens beside the place. At 896 px and below it is a full-width panel below the map, and the page scrolls just enough to show it.
+The reader chooses one of 11 commodities; crude oil comes first. Routes appear from west to east, and small lights travel along them. "Pause lights" stops them and becomes "Move lights". The map can be dragged and zoomed. On a wide screen the card opens beside the place and always ends inside the window. At 896 px and below it is a full-width panel below the map, and the page scrolls just enough to show it.
 
 | State | Behaviour |
 |---|---|
-| Hover | A place gets a light rim, a route a wide, faint highlight; both show a card |
-| Focus | A place gets a 4 px `--sodium` rim and its card |
-| Selected | A click, Enter or Space keeps the card open; Esc or the close button closes it |
+| Hover | A place gets a light rim, a route a wide, faint highlight; both show a card, but only on a wide screen, so that nothing pushes the page down |
+| Focus | A place gets a 4 px `--sodium` rim, a route a wide `--lamp` highlight; on a wide screen a place also shows its card |
+| Selected | A click, Enter or Space opens the card of a place or route and keeps it open; Esc or the close button closes it |
 | Loading | The shore is visible at once; the menu is disabled and says "Loading the routes…" |
 | Error | A message asks to reload; the menu is hidden |
 | No JavaScript | Shore, title and finding stay; a note links to the README |
@@ -161,7 +161,7 @@ Parts without a file name are in `demo.js` and `demo.css`.
 | Component | Selector or function | Where |
 |---|---|---|
 | Top bar; controls; opening text | `.bar`; `.helm`; `.lede`, `.stamp` | `index.html`, `demo.css` |
-| Map, zoom buttons, card, legend | `.map`, `.buttons`, `.card`, `.key`; `reveal()` scrolls to the card | `world_map.js`, `world_map.css`, `map_night.css`, `demo.js` |
+| Map, zoom buttons, card, legend | `.map`, `.buttons`, `.card`, `.key`; `reveal()` scrolls to the card, `routeKeys()` gives routes to the keyboard | `world_map.js`, `world_map.css`, `map_night.css`, `demo.js` |
 | Moving lights | `start()`, `lanes()` | `lights.js` |
 | Lists with share lines | `.lists`, `list()` | |
 | Lamps | `.lamp`, `.board`, `board()` | |
@@ -169,7 +169,7 @@ Parts without a file name are in `demo.js` and `demo.css`.
 | Button group | `.choice`, `choices()` | |
 | Yearly bars; dot strips | `.years`, `chart()`; `.strips`, `strips()` | |
 
-Motion uses `--quick` (160 ms), `--slow` (700 ms) and one easing curve.
+Controls, bars and dots use `--quick` (160 ms) and `--slow` (700 ms). Separate timings: each route fades in over 0.6 s, each lamp flickers for 0.9 s, the beam changes in 0.38 s, and lights move 5 degrees of the map a second.
 
 ## 6. Accessibility and responsiveness
 
@@ -183,18 +183,20 @@ The target is WCAG 2.2 level AA. These checks are not a full audit.
 | Touch targets at 375 and 768 px | Every link, button, menu and summary is at least 44 by 44 px; map ports are smaller |
 | Map buttons on wide screens | 36 by 36 px; inside the first screen at five sizes from 897 by 900 to 1920 by 1080 px, including 1280 by 600 px |
 | Map card at five sizes from 375 by 667 to 896 by 900 px | Never over the map; after Enter, wholly in view for every place shown at the start. After Enter or Space with crude oil, at 375 by 667 and 768 by 600 px, wholly in view for all 71 places |
+| Map card at 1280 by 600, 1280 by 800, 1440 by 900 and 1920 by 1080 px | Inside the window for all 71 places with crude oil |
+| Route cards by keyboard at 1280 by 800 and 375 by 667 px | 30 of 30 tried opened in view, closed with Esc and kept the focus |
 | Map ports at 375 px | About 13 to 40 px across |
 | Focus on a phone | All 17 cells shown stayed clear of the pinned beam |
-| Visible focus | 2 px outline on the controls checked with Tab; thicker rim on map places |
+| Visible focus | 2 px outline on the controls checked with Tab; thicker rim on map places, highlight on routes |
 | Reduced motion | No running animation and no moving lights |
 | Percentages in the yearly bars | At least 4.5:1, also on the paler bars |
 
-Other support: a "Skip the map" link, labels that describe the charts in words, and live text for changes. The map's places are one Tab stop: arrow keys go from place to place, + and − zoom.
+Other support: a "Skip the map" link, labels that describe the charts in words, and live text for changes. On the map, the routes are one Tab stop and the places the next. Arrow keys go from one to the next; on a place, + and − zoom. Routes outside the view are skipped.
 
 | Width | Layout | Map at the start |
 |---|---|---|
 | Above 896 px | Two columns, legend open | Whole world |
-| 641 to 896 px | One column, legend closed | 250 degrees wide |
+| 641 to 896 px | One column, legend closed, with a line that the lights are not real ships | 250 degrees wide |
 | Up to 640 px | Phone: one time span, pinned beam, "Code" as the only menu link | 130 degrees wide |
 
 The beam is not pinned on a phone screen up to 544 px high.
@@ -210,50 +212,33 @@ The beam is not pinned on a phone screen up to 544 px high.
 | `lights.js` | Moving lights |
 | `map_night.css` | Night look of the map |
 | `world_map.js`, `world_map.css` | Map code shared with the dashboard |
-| `coast.svg` | Shore shown while the map loads |
+| `coast.svg` | Shore shown while the map loads; written by `export.py` |
 | `overpass.woff2`, `overpass-OFL.txt` | Font and licence |
 | `data.json`, `map.json` | Snapshot of results and map |
-| `export.py` | Writes the snapshot and copies the files |
+| `export.py` | Writes the snapshot, the directions of the lights and the shore, and copies the files |
 | `SETUP.md`, `refresh.sh`, `schedule.sh`, `publish.sh` | Hosting guide and scripts |
 
-Before compression, the page and the font licence are about 143 KB without the two data files. `map.json` is about 1.2 MB.
+Before compression, the page and the font licence are about 182 KB without the two data files. `map.json` is about 1.2 MB.
 
 ## 8. Decision log
 
 | Decision | Reason |
 |---|---|
 | Night harbour | Three directions were compared; the project owner chose this one |
-| Conflict routes got their own colour, a solid line and a 2.2 px minimum | They were hard to tell from normal routes |
+| Conflict routes got their own colour, dashes and a 2.2 px minimum | They were hard to tell from normal routes; the dashes do not depend on seeing the hue |
 | A second, lighter alarm colour for text | On the lightest water the line colour reaches only 3.39:1, too little for small text |
 | Numbers of very low bars stand above them | Dark text would not fit inside |
 | Snapshot line moved below the controls, more sea above the coast | It was hard to read over the coast |
 | Map buttons also placed by screen height | The reset button was partly below the first screen at 1280 by 800 px |
 | Map card below the map at 896 px and narrower | Over the map, it covered 52% to 80% of a phone map at 375 by 812 px |
 | A likely reason beside the finding | The project owner asked for it: the data is free and public, not the fastest |
+| Card only on request at 896 px and narrower | A passing pointer or focus would push the page down |
+| Directions and shore written by `export.py` | The page guessed the first and held a fixed copy of the second |
 | Map code of the dashboard left unchanged | One map serves both; `map_night.css` and `demo.js` adapt it here |
 
 ## 9. Known issues and next steps
 
-**Not tested**
-
-- Safari, Firefox, real phones and screen readers.
-- `export.py` after the redesign; its copy list names the new files.
-
-**Known issues**
-
-- On a wide screen the map card can end below the first screen: by up to 44 px at 1280 by 800 px, for 50 of the 70 crude oil places in view, and by up to 244 px at 1280 by 600 px.
-- At 896 px and below, the page does not scroll to a card that opens on keyboard focus alone, so part of it can be out of sight until Enter or Space is pressed.
-- There the card also pushes the rest of the page down, even on hover.
-- The lights take their direction from the order in which `export.py` writes the route stretches. If it changes, they may go the wrong way without an error.
-- `coast.svg` must be replaced by hand if the map's coastline changes.
-- On the lightest water the coastline has only 2.14:1, and a conflict route 3.02:1. Conflict and normal routes differ mainly in hue: 1.89:1.
-- At 896 px and below the legend is closed at first, with its note that the lights are not real ships.
-- Without JavaScript the lamp key still shows, and so do the menu links to the hidden Ranges and Test sections.
-
-**Next steps**
-
-1. Run `export.py` and compare the result with the current page.
-2. Test what is listed as not tested.
-3. Keep the map card inside the window on wide screens.
-4. Store route directions in `map.json`, so the lights do not depend on order.
-5. Hide the lamp key and the two menu links when there is no JavaScript.
+- Safari, Firefox, real phones and screen readers are not tested. This is the next step.
+- `export.py` was run once after the redesign, into a separate folder. It wrote every file the page needs; apart from newer results in `data.json`, they equal the files here. The weekly script around it was not run.
+- On the lightest water the coastline (3.04:1) and conflict routes (3.39:1) are only just above the 3:1 limit.
+- On a phone, ports around China overlap until the reader zooms in.
