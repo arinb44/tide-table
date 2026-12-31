@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07161d">
   <title>Tide Table: likely price ranges, and how good they were</title>
-  <meta name="description" content="A snapshot of a stock research pipeline: likely price ranges for 13 stocks, with an honest backtest.">
+  <meta name="description" content="Results of a stock research pipeline: likely price ranges for 13 stocks, with an honest backtest.">
   <link rel="icon" href="data:,">
   <link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
@@ -38,7 +38,7 @@
       <div class="lede">
         <p>Tide Table follows goods at sea and calculates likely price ranges for stocks. <strong>Its model never beat “no change” clearly enough to be trusted, in any of 51 cells.</strong></p>
       </div>
-      <p class="stamp">A snapshot<span id="as-of"></span>. Not live, and not advice to buy or sell.</p>
+      <p class="stamp"><span id="as-of">Data from the last update</span>. Not advice to buy or sell.</p>
       <noscript><p class="plain">This page needs JavaScript to draw its map and tables. The results are also in the <a href="https://github.com/arinb44/tide-table">README of the project</a>.</p></noscript>
     </section>
 
@@ -113,7 +113,7 @@
         <li><h3>Collect</h3><p>Ship traffic, page views, online sales, company filings, share prices and commodity trade, all from public sources.</p></li>
         <li><h3>Store</h3><p>A Postgres database. Every value has two dates: the day it describes, and the first day the public could know it.</p></li>
         <li><h3>Test</h3><p>The backtest only uses what was known on each past day. The year 2026 was kept aside until the method was fixed.</p></li>
-        <li><h3>Show</h3><p>A dashboard runs on its author’s computer. This page is a snapshot of its results.</p></li>
+        <li><h3>Show</h3><p>A dashboard runs on its author’s computer. This page shows its main results.</p></li>
       </ol>
       <p>The program is plain Python and SQL and uses no AI models.</p>
       <p class="links"><a href="https://github.com/arinb44/tide-table">Code and method</a> <a href="https://arin-barman.pages.dev/projects/stock-pipeline/">About this project</a></p>

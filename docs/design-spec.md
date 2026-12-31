@@ -4,7 +4,7 @@ How the public demo page in `demo/` looks and behaves, and what is still open. V
 
 ## 1. Overview
 
-Tide Table follows goods at sea and calculates likely price ranges for stocks. The demo is one static page with a snapshot of the results.
+Tide Table follows goods at sea and calculates likely price ranges for stocks. The demo is one static page with the results of the last update.
 
 | | |
 |---|---|
@@ -87,7 +87,7 @@ Body line height is 1.55, title line height 1.06. Weights are 400 for text, 600 
 
 On wide screens most sections have two columns: ranges 1.25 to 1, lamps 1.5 to 1, test 1 to 1.7.
 
-In the wide opening, title and introduction (up to 688 px wide) are on the left; the menu, the pause button and the snapshot line are on the right. The map fills the section; its height is the larger of the screen height minus 72 px and 38.4% of the width plus 336 px. The zoom and reset buttons end 16 px above the bottom of the map or of the first screen, whichever comes first, but never start less than 320 px from the top.
+In the wide opening, title and introduction (up to 688 px wide) are on the left; the menu, the pause button and the date line are on the right. The map fills the section; its height is the larger of the screen height minus 72 px and 38.4% of the width plus 336 px. The zoom and reset buttons end 16 px above the bottom of the map or of the first screen, whichever comes first, but never start less than 320 px from the top.
 
 ### Map marks
 
@@ -179,7 +179,7 @@ The target is WCAG 2.2 level AA. These checks are not a full audit.
 |---|---|
 | Sideways overflow at 375, 768, 1280 and 1920 px | None |
 | Console errors, requests to other hosts | None at the four widths |
-| Snapshot line on the water behind it | 7.28:1 or more at the four widths |
+| Date line on the water behind it | 7.28:1 or more at the four widths |
 | Touch targets at 375 and 768 px | Every link, button, menu and summary is at least 44 by 44 px; map ports are smaller |
 | Map buttons on wide screens | 36 by 36 px; inside the first screen at five sizes from 897 by 900 to 1920 by 1080 px, including 1280 by 600 px |
 | Map card at five sizes from 375 by 667 to 896 by 900 px | Never over the map; after Enter, wholly in view for every place shown at the start. After Enter or Space with crude oil, at 375 by 667 and 768 by 600 px, wholly in view for all 71 places |
@@ -228,7 +228,7 @@ Before compression, the page and the font licence are about 183 KB without the t
 | Conflict routes got their own colour, dashes and a 2.2 px minimum | They were hard to tell from normal routes; the dashes do not depend on seeing the hue |
 | A second, lighter alarm colour for text | On the lightest water the line colour reaches only 3.39:1, too little for small text |
 | Numbers of very low bars stand above them | Dark text would not fit inside |
-| Snapshot line moved below the controls, more sea above the coast | It was hard to read over the coast |
+| Date line moved below the controls, more sea above the coast | It was hard to read over the coast |
 | Map buttons also placed by screen height | The reset button was partly below the first screen at 1280 by 800 px |
 | Map card below the map at 896 px and narrower | Over the map, it covered 52% to 80% of a phone map at 375 by 812 px |
 | A likely reason beside the finding | The project owner asked for it: the data is free and public, not the fastest |
@@ -242,5 +242,5 @@ Before compression, the page and the font licence are about 183 KB without the t
 - `export.py` was run once after the redesign, into a separate folder. It wrote every file the page needs; apart from newer results in `data.json`, they equal the files here. The weekly script around it was not run.
 - On the lightest water the coastline (3.04:1) and conflict routes (3.39:1) are only just above the 3:1 limit.
 - On a phone, ports around China overlap until the reader zooms in.
-- In low, wide windows an open card can cover part of the opening text or the menu until it is closed: at 1280 by 600 px, 41 of 71 cards cover the snapshot line; at 1280 by 800 px, 3 do; at 1440 by 900 px, none.
+- In low, wide windows an open card can cover part of the opening text or the menu until it is closed: at 1280 by 600 px, 41 of 71 cards cover the date line; at 1280 by 800 px, 3 do; at 1440 by 900 px, none.
 - If the window is made shorter while a card is open, the card does not move until it is opened again.
