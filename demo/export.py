@@ -10,6 +10,7 @@ gets classes and rounded shares instead of tonnes, because the terms of the IMF 
 Reported strikes are left out: they are unconfirmed, and a snapshot cannot correct them.
 """
 
+import itertools
 import json
 import shutil
 import sys
@@ -125,8 +126,11 @@ def drawing(conn, commodity, marks: pd.DataFrame, labels: pd.DataFrame, troubled
     details = {row.id: card(row, commodity.name, year, float(passed.get(row.place, 0))) for row in marks.itertuples()}
     lines = world_map.stretches(sea.head(DRAWN), troubled)
     widest = max((line["tonnes"] for line in lines), default=1)
+    legs = {(row.exporter, row.importer): set(itertools.pairwise(row.route.points)) for row in sea.head(DRAWN).itertuples()}
+    ways = []  # for each line: 1 if its largest flow goes the way it is drawn, else -1
     for at, line in enumerate(lines):
         top = sorted(line["flows"], key=lambda flow: -flow[2])
+        ways.append(1 if line["ends"] in legs[top[0][:2]] else -1)
         details[f"lane{at}"] = {
             "title": f"{commodity.name}, {year}", "texts": [f"Modelled route of {about(line['tonnes'] / by_sea)} of what goes by sea here. Largest first:"],
             "rows": [[f"{routes.country_name(a)} to {routes.country_name(b)}"] for a, b, _ in top[:6]],
@@ -139,7 +143,7 @@ def drawing(conn, commodity, marks: pd.DataFrame, labels: pd.DataFrame, troubled
     svg = world_map.draw(lines, marks, pd.DataFrame(), labels, f"World map: {len(marks)} followed ports and straits and the modelled sea routes of {commodity.name.lower()}")
     side = {way: flows.groupby(way)["tonnes"].sum().rename(routes.country_name) / total for way in ("exporter", "importer")}
     return {
-        "name": commodity.name, "year": int(year), "svg": svg.replace(world_map._land(), "LAND"), "details": details,
+        "name": commodity.name, "year": int(year), "svg": svg.replace(world_map._land(), "LAND"), "ways": ways, "details": details,
         "by_sea": about(by_sea / total), "in_conflict": about(sea.loc[unsafe, "tonnes"].sum() / total), "drawn": about(sea.head(DRAWN)["tonnes"].sum() / by_sea),
         "exporters": largest(side["exporter"]), "importers": largest(side["importer"]), "straits": largest(passed),
     }
@@ -176,8 +180,9 @@ if __name__ == "__main__":
             sys.exit("index.html says the model beat “no change” in none of 51 cells. That changed: correct the text and this check.")
         write(folder, "data.json", ranges)
         write(folder, "map.json", supply_chain(conn))
+    (folder / "coast.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -84 360 142"><path d="{world_map._land()}"/></svg>')  # the shore, seen while the map loads
     for name in ("world_map.js", "world_map.css"):  # the dashboard's own, unchanged
         shutil.copy(Path(world_map.__file__).with_name(name), folder)
     if folder != HERE:
-        for name in ("index.html", "demo.css", "demo.js"):
+        for name in ("index.html", "demo.css", "demo.js", "tokens.css", "map_night.css", "lights.js", "overpass.woff2", "overpass-OFL.txt"):
             shutil.copy(HERE / name, folder)
